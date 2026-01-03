@@ -9,6 +9,7 @@ public class PathBinaryCommand(string command, string executablePath) : ShellCom
 		var process = new Process();
 		process.StartInfo.FileName = Command;
 		process.StartInfo.Arguments = string.Join(' ', Args);
+		process.StartInfo.WorkingDirectory = Environment.CurrentDirectory;
 		process.Start();
 		process.WaitForExit();
 

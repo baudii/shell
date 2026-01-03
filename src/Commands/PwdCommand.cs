@@ -4,7 +4,7 @@ public class PwdCommand() : ShellCommand("pwd")
 {
 	public override bool Execute()
 	{
-		Console.WriteLine(Shell.WorkingDirectory);
+		Console.WriteLine(Environment.CurrentDirectory);
 		return true;
 	}
 }
