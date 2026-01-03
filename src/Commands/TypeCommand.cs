@@ -5,13 +5,13 @@ public class TypeCommand(Shell shell) : ShellCommand(shell, "type")
 	public override bool Execute()
 	{
 		var command = string.Join(' ', Args);
-		if (Shell.Commands.ContainsKey(command))
+		if (Shell.IsCommandBuiltIn(command))
 		{
 			Shell.Print($"{command} is a shell builtin");
 		}
 		else
 		{
-			var commandFile = Shell.FindBinaryInPath(command);
+			var commandFile = PathEnvResolver.FindBinaryInPath(command);
 			if (!string.IsNullOrEmpty(commandFile))
 			{
 				Shell.Print($"{command} is {commandFile}");
