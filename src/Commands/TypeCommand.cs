@@ -6,7 +6,7 @@ public class TypeCommand() : ShellCommand("type")
 	{
 		if (Args.Length != 1 || !Shell.Commands.TryGetValue(Args[0], out var command))
 		{
-			Console.WriteLine($"{string.Join(' ', Args)}: command not found");
+			Console.WriteLine($"{string.Join(' ', Args)}: not found");
 		}
 		else
 		{
