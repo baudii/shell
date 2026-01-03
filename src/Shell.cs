@@ -1,27 +1,39 @@
-﻿namespace codecraftersshell.src;
+﻿using codecraftersshell.src.Commands;
 
-public class Shell
+namespace codecraftersshell.src;
+
+public static class Shell
 {
-	public static bool ProcessCommand(string? commandAndArgs)
+	public static readonly Dictionary<string, ShellCommand> Commands = new()
 	{
-		if (!string.IsNullOrWhiteSpace(commandAndArgs))
+		{ "echo", new EchoCommand() },
+		{ "type", new TypeCommand() },
+		{ "exit", new ExitCommand() },
+	};
+
+	public static bool ProcessCommand(string? command)
+	{
+		if (string.IsNullOrWhiteSpace(command))
 		{
-			var split = commandAndArgs.Split(' ', StringSplitOptions.RemoveEmptyEntries);
-			var command = split[0];
-			var args = split[1..];
-			switch (command)
-			{
-				case "exit":
-					return false;
-				case "echo":
-					Console.WriteLine(string.Join(' ', args));
-					break;
-				default:
-					Console.WriteLine($"{commandAndArgs}: command not found");
-					break;
-			}
+			return true;
 		}
 
-		return true;
+		var shellCommand = ParseCommand(command);
+		return shellCommand.Execute();
+	}
+
+	private static ShellCommand ParseCommand(string commandAndArgs)
+	{
+		var split = commandAndArgs.Split(' ', StringSplitOptions.RemoveEmptyEntries);
+		var command = split[0];
+		var args = split[1..];
+
+		if (Commands.TryGetValue(command, out var shellCommand))
+		{
+			shellCommand.Args = args;
+			return shellCommand;
+		}
+
+		return new CommandNotFound(command);
 	}
 }
