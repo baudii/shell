@@ -5,7 +5,15 @@ public class CdCommand() : ShellCommand("cd")
 	public override bool Execute()
 	{
 		var path = Args.FirstOrDefault();
-		if (!Path.Exists(path))
+		if (path == "~" && !OperatingSystem.IsWindows())
+		{
+			var home = Environment.GetEnvironmentVariable("HOME");
+			if (!string.IsNullOrWhiteSpace(home))
+			{
+				Environment.CurrentDirectory = home;
+			}
+		}
+		else if (!Path.Exists(path))
 		{
 			Console.WriteLine($"cd: {path}: No such file or directory");
 		}
