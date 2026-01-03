@@ -2,7 +2,7 @@
 
 namespace codecraftersshell.src.Commands;
 
-public class PathBinaryCommand(string command, string executablePath) : ShellCommand(command)
+public class PathBinaryCommand(Shell shell, string command, string executablePath) : ShellCommand(shell, command)
 {
 	public override bool Execute()
 	{

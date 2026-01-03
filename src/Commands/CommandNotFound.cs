@@ -1,10 +1,10 @@
 ﻿namespace codecraftersshell.src.Commands;
 
-public class CommandNotFound(string command) : ShellCommand(command)
+public class CommandNotFound(Shell shell, string command) : ShellCommand(shell, command)
 {
 	public override bool Execute()
 	{
-		Console.WriteLine($"{Command}: command not found");
+		Shell.Print($"{Command}: command not found");
 		return true;
 	}
 }

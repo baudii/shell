@@ -2,18 +2,27 @@
 
 namespace codecraftersshell.src;
 
-public static class Shell
+public class Shell
 {
-	public static readonly Dictionary<string, ShellCommand> Commands = new()
-	{
-		{ "echo", new EchoCommand() },
-		{ "type", new TypeCommand() },
-		{ "exit", new ExitCommand() },
-		{ "pwd",  new PwdCommand() },
-		{ "cd",  new CdCommand() },
-	};
+	public readonly Dictionary<string, ShellCommand> Commands;
 
-	public static bool ProcessCommand(string? command)
+	private readonly TextWriter _writer;
+
+	public Shell(TextWriter writer)
+	{
+		Commands = new()
+		{
+			{ "echo", new EchoCommand(this) },
+			{ "type", new TypeCommand(this) },
+			{ "exit", new ExitCommand(this) },
+			{ "pwd",  new PwdCommand(this) },
+			{ "cd",  new CdCommand(this) },
+		};
+
+		_writer = writer;
+	}
+
+	public bool ProcessCommand(string? command)
 	{
 		if (string.IsNullOrWhiteSpace(command))
 		{
@@ -41,6 +50,11 @@ public static class Shell
 		}
 		
 		return null;
+	}
+
+	public void Print(string str)
+	{
+		_writer.WriteLine(str);
 	}
 
 	private static string? FindBinaryInDirectory(string command, string directory)
@@ -114,7 +128,7 @@ public static class Shell
 		}
 	}
 
-	private static ShellCommand ParseCommand(string commandAndArgs)
+	private ShellCommand ParseCommand(string commandAndArgs)
 	{
 		var split = commandAndArgs.Split(' ', StringSplitOptions.RemoveEmptyEntries);
 		var command = split[0];
@@ -129,12 +143,12 @@ public static class Shell
 		var executablePath = FindBinaryInPath(command);
 		if (!string.IsNullOrWhiteSpace(executablePath))
 		{
-			return new PathBinaryCommand(command, executablePath)
+			return new PathBinaryCommand(this, command, executablePath)
 			{
 				Args = args
 			};
 		}
 
-		return new CommandNotFound(command);
+		return new CommandNotFound(this, command);
 	}
 }

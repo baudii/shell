@@ -1,11 +1,12 @@
 using codecraftersshell.src;
 
+var shell = new Shell(Console.Out);
 while (true)
 {
 	//Console.Write(Environment.CurrentDirectory);
 	Console.Write("$ ");
 	var command = Console.ReadLine();
-	if (!Shell.ProcessCommand(command))
+	if (!shell.ProcessCommand(command))
 	{
 		break;
 	}

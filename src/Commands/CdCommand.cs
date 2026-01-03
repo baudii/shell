@@ -1,13 +1,18 @@
 ﻿namespace codecraftersshell.src.Commands;
 
-public class CdCommand() : ShellCommand("cd")
+public class CdCommand(Shell shell) : ShellCommand(shell, "cd")
 {
 	public override bool Execute()
 	{
 		var path = Args.FirstOrDefault();
-		if (path == "~" && !OperatingSystem.IsWindows())
+		if (path == "~")
 		{
 			var home = Environment.GetEnvironmentVariable("HOME");
+			if (string.IsNullOrWhiteSpace(home))
+			{
+				home = Environment.GetEnvironmentVariable("USERPROFILE");
+			}
+
 			if (!string.IsNullOrWhiteSpace(home))
 			{
 				Environment.CurrentDirectory = home;
@@ -15,7 +20,7 @@ public class CdCommand() : ShellCommand("cd")
 		}
 		else if (!Path.Exists(path))
 		{
-			Console.WriteLine($"cd: {path}: No such file or directory");
+			Shell.Print($"cd: {path}: No such file or directory");
 		}
 		else if (Directory.Exists(path))
 		{

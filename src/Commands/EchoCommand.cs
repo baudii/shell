@@ -1,10 +1,10 @@
 ﻿namespace codecraftersshell.src.Commands;
 
-public class EchoCommand() : ShellCommand("echo")
+public class EchoCommand(Shell shell) : ShellCommand(shell, "echo")
 {
 	public override bool Execute()
 	{
-		Console.WriteLine(string.Join(' ', Args));
+		Shell.Print(string.Join(' ', Args));
 		return true;
 	}
 }

@@ -1,10 +1,10 @@
 ﻿namespace codecraftersshell.src.Commands;
 
-public class PwdCommand() : ShellCommand("pwd")
+public class PwdCommand(Shell shell) : ShellCommand(shell, "pwd")
 {
 	public override bool Execute()
 	{
-		Console.WriteLine(Environment.CurrentDirectory);
+		Shell.Print(Environment.CurrentDirectory);
 		return true;
 	}
 }
