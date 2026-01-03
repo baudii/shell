@@ -1,5 +1,7 @@
 using codecraftersshell.src;
 
+Shell.WorkingDirectory = Environment.CurrentDirectory;
+
 while (true)
 {
 	Console.Write("$ ");

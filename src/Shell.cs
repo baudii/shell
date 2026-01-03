@@ -4,11 +4,14 @@ namespace codecraftersshell.src;
 
 public static class Shell
 {
+	public static string WorkingDirectory;
+
 	public static readonly Dictionary<string, ShellCommand> Commands = new()
 	{
 		{ "echo", new EchoCommand() },
 		{ "type", new TypeCommand() },
 		{ "exit", new ExitCommand() },
+		{ "pwd",  new PwdCommand() },
 	};
 
 	public static bool ProcessCommand(string? command)
