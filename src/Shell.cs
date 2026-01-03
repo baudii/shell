@@ -2,15 +2,24 @@
 
 public class Shell
 {
-	public static bool ProcessCommand(string? command)
+	public static bool ProcessCommand(string? commandAndArgs)
 	{
-		switch (command)
+		if (!string.IsNullOrWhiteSpace(commandAndArgs))
 		{
-			case "exit":
-				return false;
-			default:
-				Console.WriteLine($"{command}: command not found");
-				break;
+			var split = commandAndArgs.Split(' ', StringSplitOptions.RemoveEmptyEntries);
+			var command = split[0];
+			var args = split[1..];
+			switch (command)
+			{
+				case "exit":
+					return false;
+				case "echo":
+					Console.WriteLine(string.Join(' ', args));
+					break;
+				default:
+					Console.WriteLine($"{commandAndArgs}: command not found");
+					break;
+			}
 		}
 
 		return true;
