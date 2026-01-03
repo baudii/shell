@@ -49,6 +49,11 @@ public static class Shell
 			return ToWindowsExecutable(commandFile);
 		}
 
+		if (!File.Exists(commandFile))
+		{
+			return null;
+		}
+
 		var fileMode = File.GetUnixFileMode(commandFile);
 		if ((fileMode & (UnixFileMode.OtherExecute | UnixFileMode.GroupExecute | UnixFileMode.UserExecute)) == 0)
 		{
