@@ -42,6 +42,15 @@ public class TypeCommand() : ShellCommand("type")
 					var commandFile = files.FirstOrDefault(f => Path.GetFileName(f) == command || Path.GetFileName(f) == $"{command}.exe");
 					if (!string.IsNullOrEmpty(commandFile))
 					{
+						if (!OperatingSystem.IsWindows())
+						{
+							var fileMode = File.GetUnixFileMode(commandFile);
+							if ((fileMode & (UnixFileMode.OtherExecute | UnixFileMode.GroupExecute | UnixFileMode.UserExecute)) == 0)
+							{
+								continue;
+							}
+						}
+						
 						Console.WriteLine($"{command} is {commandFile}");
 						return true;
 					}
