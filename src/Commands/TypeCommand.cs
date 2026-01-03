@@ -4,15 +4,51 @@ public class TypeCommand() : ShellCommand("type")
 {
 	public override bool Execute()
 	{
-		if (Args.Length != 1 || !Shell.Commands.TryGetValue(Args[0], out var command))
+		var command = string.Join(' ', Args);
+		if (Shell.Commands.ContainsKey(command))
 		{
-			Console.WriteLine($"{string.Join(' ', Args)}: not found");
+			Console.WriteLine($"{command} is a shell builtin");
 		}
 		else
 		{
-			Console.WriteLine($"{command.Command} is a shell builtin");
+			if (!FindInPath(command))
+			{
+				Console.WriteLine($"{command}: not found");
+			}
 		}
 
 		return true;
+	}
+
+	private static bool FindInPath(string command)
+	{
+		var pathEnv = Environment.GetEnvironmentVariable("PATH", EnvironmentVariableTarget.Process);
+		if (!string.IsNullOrWhiteSpace(pathEnv))
+		{
+			var pathEnvSplit = pathEnv.Split(Path.PathSeparator, StringSplitOptions.RemoveEmptyEntries);
+			foreach (var pathDir in pathEnvSplit)
+			{
+				if (!Directory.Exists(pathDir))
+				{
+					continue;
+				}
+
+				var attr = File.GetAttributes(pathDir);
+				if ((attr & FileAttributes.Directory) != 0)
+				{
+					var files = Directory
+						.EnumerateFiles(pathDir, $"{command}*");
+
+					var commandFile = files.FirstOrDefault(f => Path.GetFileName(f) == command || Path.GetFileName(f) == $"{command}.exe");
+					if (!string.IsNullOrEmpty(commandFile))
+					{
+						Console.WriteLine($"{command} is {commandFile}");
+						return true;
+					}
+				}
+			}
+		}
+
+		return false;
 	}
 }
