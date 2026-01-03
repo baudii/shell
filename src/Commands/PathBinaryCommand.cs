@@ -7,7 +7,7 @@ public class PathBinaryCommand(string command, string executablePath) : ShellCom
 	public override bool Execute()
 	{
 		var process = new Process();
-		process.StartInfo.FileName = executablePath;
+		process.StartInfo.FileName = Command;
 		process.StartInfo.Arguments = string.Join(' ', Args);
 		process.Start();
 		process.WaitForExit();
