@@ -1,6 +1,6 @@
 ﻿namespace codecraftersshell.src.Commands;
 
-public class TypeCommand(Shell shell) : ShellCommand(shell, "type")
+public class TypeCommand(Shell shell, IPathEnvResolver pathEnvResolver) : ShellCommand(shell, "type")
 {
 	public override bool Execute()
 	{
@@ -11,7 +11,7 @@ public class TypeCommand(Shell shell) : ShellCommand(shell, "type")
 		}
 		else
 		{
-			var commandFile = PathEnvResolver.FindBinaryInPath(command);
+			var commandFile = pathEnvResolver.ResolveCommand(command);
 			if (!string.IsNullOrEmpty(commandFile))
 			{
 				Shell.Print($"{command} is {commandFile}");

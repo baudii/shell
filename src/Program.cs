@@ -1,6 +1,7 @@
 using codecraftersshell.src;
 
-var shell = new Shell(Console.Out);
+var pathEnvResolver = new PathEnvResolver();
+var shell = new Shell(Console.Out, pathEnvResolver);
 while (true)
 {
 	//Console.Write(Environment.CurrentDirectory);

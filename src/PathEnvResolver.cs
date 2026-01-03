@@ -1,8 +1,8 @@
 ﻿namespace codecraftersshell.src;
 
-public static class PathEnvResolver
+public class PathEnvResolver : IPathEnvResolver
 {
-	public static string? FindBinaryInPath(string command)
+	public string? ResolveCommand(string command)
 	{
 		var pathEnumerable = EnumeratePathEnv();
 		foreach (var pathDir in pathEnumerable)

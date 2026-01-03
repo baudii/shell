@@ -4,22 +4,24 @@ namespace codecraftersshell.src;
 
 public class Shell
 {
+	private readonly IPathEnvResolver _pathEnvResolver;
 	private readonly Dictionary<string, ShellCommand> _commands;
 
 	private readonly TextWriter _writer;
 
-	public Shell(TextWriter writer)
+	public Shell(TextWriter writer, IPathEnvResolver pathEnvResolver)
 	{
 		_commands = new()
 		{
 			{ "echo", new EchoCommand(this) },
-			{ "type", new TypeCommand(this) },
+			{ "type", new TypeCommand(this, pathEnvResolver) },
 			{ "exit", new ExitCommand(this) },
 			{ "pwd",  new PwdCommand(this) },
 			{ "cd",  new CdCommand(this) },
 		};
 
 		_writer = writer;
+		_pathEnvResolver = pathEnvResolver;
 	}
 
 	public bool IsCommandBuiltIn(string command)
@@ -43,7 +45,6 @@ public class Shell
 		_writer.WriteLine(str);
 	}
 
-
 	private ShellCommand ParseCommand(string commandAndArgs)
 	{
 		var split = commandAndArgs.Split(' ', StringSplitOptions.RemoveEmptyEntries);
@@ -56,7 +57,7 @@ public class Shell
 			return shellCommand;
 		}
 
-		var executablePath = PathEnvResolver.FindBinaryInPath(command);
+		var executablePath = _pathEnvResolver.ResolveCommand(command);
 		if (!string.IsNullOrWhiteSpace(executablePath))
 		{
 			return new PathBinaryCommand(this, command, executablePath)
