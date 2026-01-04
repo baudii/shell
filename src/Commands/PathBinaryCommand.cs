@@ -10,7 +10,7 @@ public class PathBinaryCommand(Shell shell, string command, string executablePat
 		process.StartInfo.FileName = Command;
 		foreach (var arg in Args)
 		{
-			process.StartInfo.ArgumentList.Add($"'{arg}'");
+			process.StartInfo.ArgumentList.Add(arg);
 		}
 
 		process.StartInfo.WorkingDirectory = Environment.CurrentDirectory;
