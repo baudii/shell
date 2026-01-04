@@ -47,7 +47,7 @@ public class Shell
 
 	private ShellCommand ParseCommand(string commandAndArgs)
 	{
-		var split = commandAndArgs.Split(' ', StringSplitOptions.RemoveEmptyEntries);
+		var split = SplitCommand(commandAndArgs);
 		var command = split[0];
 		var args = split[1..];
 
@@ -67,5 +67,55 @@ public class Shell
 		}
 
 		return new CommandNotFound(this, command);
+	}
+
+	public static string[] SplitCommand(string command)
+	{
+		var res = new List<string>();
+		var cur = new List<char>();
+		bool quotes = false;
+		for (int i = 0; i < command.Length; i++)
+		{
+			if (quotes)
+			{
+				if (command[i] == '\'')
+				{
+					quotes = false;
+				}
+				else
+				{
+					cur.Add(command[i]);
+				}
+
+				continue;
+			}
+
+			if (command[i] == '\'')
+			{
+				quotes = true;
+				continue;
+			}
+
+			if (char.IsWhiteSpace(command[i]))
+			{
+				if (cur.Count > 0)
+				{
+					res.Add(new string([.. cur]));
+					cur.Clear();
+				}
+
+				continue;
+			}
+
+			cur.Add(command[i]);
+		}
+
+		if (cur.Count > 0)
+		{
+			res.Add(new string([.. cur]));
+			cur.Clear();
+		}
+
+		return [.. res];
 	}
 }
