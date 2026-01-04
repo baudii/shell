@@ -8,7 +8,11 @@ public class PathBinaryCommand(Shell shell, string command, string executablePat
 	{
 		var process = new Process();
 		process.StartInfo.FileName = Command;
-		process.StartInfo.Arguments = string.Join(' ', Args);
+		foreach (var arg in Args)
+		{
+			process.StartInfo.ArgumentList.Add($"'{arg}'");
+		}
+
 		process.StartInfo.WorkingDirectory = Environment.CurrentDirectory;
 		process.Start();
 		process.WaitForExit();
