@@ -15,7 +15,6 @@ public class PathBinaryCommand(
 	protected override bool ExecuteCommand()
 	{
 		var process = new Process();
-		process.StartInfo.RedirectStandardOutput = true;
 		process.StartInfo.FileName = Command;
 		foreach (var arg in Args)
 		{
@@ -23,9 +22,36 @@ public class PathBinaryCommand(
 		}
 
 		process.StartInfo.WorkingDirectory = workingDirectoryController.Get();
+		process.StartInfo.RedirectStandardOutput = true;
+		process.StartInfo.RedirectStandardError = true;
+
+		process.OutputDataReceived += OutputDataReceivedHandler;
+		process.ErrorDataReceived += ErrorDataReceivedHandler;
 		process.Start();
+		process.BeginOutputReadLine();
+		process.BeginErrorReadLine();
 		process.WaitForExit();
 
 		return true;
+	}
+
+	private void OutputDataReceivedHandler(object sender, DataReceivedEventArgs e)
+	{
+		if (e.Data is null)
+		{
+			return;
+		}
+
+		OutputWriter.WriteOutput(e.Data);
+	}
+
+	private void ErrorDataReceivedHandler(object sender, DataReceivedEventArgs e)
+	{
+		if (e.Data is null)
+		{
+			return;
+		}
+
+		OutputWriter.WriteError(e.Data);
 	}
 }

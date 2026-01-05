@@ -21,6 +21,7 @@ public abstract class ShellCommand(
 				if (i + 1 < Args.Length)
 				{
 					destination = Args[i + 1];
+					args = args[..i];
 				}
 
 				break;
