@@ -74,8 +74,16 @@ public class Shell
 		var res = new List<string>();
 		var cur = new List<char>();
 		char? quoteChar = null;
+		bool escape = false;
 		for (int i = 0; i < command.Length; i++)
 		{
+			if (escape)
+			{
+				cur.Add(command[i]);
+				escape = false;
+				continue;
+			}
+
 			if (quoteChar != null)
 			{
 				if (command[i] == quoteChar)
@@ -93,6 +101,12 @@ public class Shell
 			if (command[i] is '\'' or '\"')
 			{
 				quoteChar = command[i];
+				continue;
+			}
+
+			if (command[i] == '\\')
+			{
+				escape = true;
 				continue;
 			}
 
