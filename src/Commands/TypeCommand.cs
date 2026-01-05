@@ -1,24 +1,29 @@
 ﻿namespace codecraftersshell.src.Commands;
 
-public class TypeCommand(Shell shell, IPathEnvResolver pathEnvResolver) : ShellCommand(shell, "type")
+public class TypeCommand(
+	TextWriter outputWriter,
+	Shell shell,
+	IPathEnvResolver pathEnvResolver,
+	string[] args)
+: ShellCommand(outputWriter, "type", args)
 {
 	public override bool Execute()
 	{
 		var command = string.Join(' ', Args);
-		if (Shell.IsCommandBuiltIn(command))
+		if (shell.IsCommandBuiltIn(command))
 		{
-			Shell.Print($"{command} is a shell builtin");
+			OutputWriter.WriteLine($"{command} is a shell builtin");
 		}
 		else
 		{
 			var commandFile = pathEnvResolver.ResolveCommand(command);
 			if (!string.IsNullOrEmpty(commandFile))
 			{
-				Shell.Print($"{command} is {commandFile}");
+				OutputWriter.WriteLine($"{command} is {commandFile}");
 			}
 			else
 			{
-				Shell.Print($"{command}: not found");
+				OutputWriter.WriteLine($"{command}: not found");
 			}
 		}
 

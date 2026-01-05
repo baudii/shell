@@ -6,67 +6,54 @@ namespace codecraftersshell.src;
 public class Shell
 {
 	private readonly IPathEnvResolver _pathEnvResolver;
-	private readonly Dictionary<string, ShellCommand> _commands;
-
-	private readonly TextWriter _writer;
+	private readonly Dictionary<string, Func<string[], ShellCommand>> _commandFactory;
+	private readonly TextWriter _mainWriter;
 
 	public Shell(TextWriter writer, IPathEnvResolver pathEnvResolver)
 	{
-		_commands = new()
-		{
-			{ "echo", new EchoCommand(this) },
-			{ "type", new TypeCommand(this, pathEnvResolver) },
-			{ "exit", new ExitCommand(this) },
-			{ "pwd",  new PwdCommand(this) },
-			{ "cd",  new CdCommand(this) },
-		};
-
-		_writer = writer;
+		_mainWriter = writer;
 		_pathEnvResolver = pathEnvResolver;
+		_commandFactory = new()
+		{
+			{ "echo", (args) => new EchoCommand(_mainWriter, args) },
+			{ "type", (args) => new TypeCommand(_mainWriter, this, pathEnvResolver, args) },
+			{ "exit", (args) => new ExitCommand(_mainWriter, args) },
+			{ "pwd",  (args) => new PwdCommand(_mainWriter, args) },
+			{ "cd",  (args) => new CdCommand(_mainWriter, args) },
+		};
 	}
 
 	public bool IsCommandBuiltIn(string command)
 	{
-		return _commands.ContainsKey(command);
+		return _commandFactory.ContainsKey(command);
 	}
 
-	public bool ProcessCommand(string? command)
+	public bool ProcessInput(string? input)
 	{
-		if (string.IsNullOrWhiteSpace(command))
+		if (string.IsNullOrWhiteSpace(input))
 		{
 			return true;
 		}
 
-		var shellCommand = ParseCommand(command);
+		var shellCommand = ParseCommand(input);
 		return shellCommand.Execute();
 	}
 
-	public void Print(string str)
+	private ShellCommand ParseCommand(string input)
 	{
-		_writer.WriteLine(str);
-	}
+		var commandData = CommandData.CreateFromRawInput(input);
 
-	private ShellCommand ParseCommand(string commandAndArgs)
-	{
-		var split = InputParser.SplitShellInput(commandAndArgs);
-		var command = split[0];
-		var args = split[1..];
-
-		if (_commands.TryGetValue(command, out var shellCommand))
+		if (_commandFactory.TryGetValue(commandData.Command, out var shellCommand))
 		{
-			shellCommand.Args = args;
-			return shellCommand;
+			return shellCommand.Invoke(commandData.Args);
 		}
 
-		var executablePath = _pathEnvResolver.ResolveCommand(command);
+		var executablePath = _pathEnvResolver.ResolveCommand(commandData.Command);
 		if (!string.IsNullOrWhiteSpace(executablePath))
 		{
-			return new PathBinaryCommand(this, command, executablePath)
-			{
-				Args = args
-			};
+			return new PathBinaryCommand(_mainWriter, commandData.Command, executablePath, commandData.Args);
 		}
 
-		return new CommandNotFound(this, command);
+		return new CommandNotFound(_mainWriter, commandData.Command, commandData.Args);
 	}
 }

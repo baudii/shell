@@ -1,6 +1,6 @@
 ﻿namespace codecraftersshell.src.Commands;
 
-public class CdCommand(Shell shell) : ShellCommand(shell, "cd")
+public class CdCommand(TextWriter outputWriter, string[] args) : ShellCommand(outputWriter, "cd", args)
 {
 	public override bool Execute()
 	{
@@ -20,7 +20,7 @@ public class CdCommand(Shell shell) : ShellCommand(shell, "cd")
 		}
 		else if (!Path.Exists(path))
 		{
-			Shell.Print($"cd: {path}: No such file or directory");
+			OutputWriter.WriteLine($"cd: {path}: No such file or directory");
 		}
 		else if (Directory.Exists(path))
 		{

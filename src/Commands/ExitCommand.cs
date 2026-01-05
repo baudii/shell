@@ -1,6 +1,6 @@
 ﻿namespace codecraftersshell.src.Commands;
 
-public class ExitCommand(Shell shell) : ShellCommand(shell, "exit")
+public class ExitCommand(TextWriter outputWriter, string[] args) : ShellCommand(outputWriter, "exit", args)
 {
 	public override bool Execute()
 	{

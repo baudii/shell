@@ -1,8 +1,11 @@
 ﻿namespace codecraftersshell.src.inputparser;
 
-public static class InputParser
+public class CommandData(string command, string[] args)
 {
-	public static string[] SplitShellInput(string input)
+	public string Command => command;
+	public string[] Args => args;
+
+	public static CommandData CreateFromRawInput(string input)
 	{
 		var cur = new List<char>();
 		var res = new List<string>();
@@ -18,6 +21,6 @@ public static class InputParser
 			res.Add(new string([.. cur]));
 		}
 
-		return [..res];
+		return new CommandData(res[0], [.. res[1..]]);
 	}
 }

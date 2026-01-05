@@ -7,7 +7,7 @@ while (true)
 	//Console.Write(Environment.CurrentDirectory);
 	Console.Write("$ ");
 	var command = Console.ReadLine();
-	if (!shell.ProcessCommand(command))
+	if (!shell.ProcessInput(command))
 	{
 		break;
 	}

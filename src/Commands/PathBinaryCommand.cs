@@ -2,8 +2,9 @@
 
 namespace codecraftersshell.src.Commands;
 
-public class PathBinaryCommand(Shell shell, string command, string executablePath) : ShellCommand(shell, command)
+public class PathBinaryCommand(TextWriter outputWriter, string command, string executablePath, string[] args) : ShellCommand(outputWriter, command, args)
 {
+	public string ExecutablePath => executablePath;
 	public override bool Execute()
 	{
 		var process = new Process();

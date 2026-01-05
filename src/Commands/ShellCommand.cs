@@ -1,10 +1,10 @@
 ﻿namespace codecraftersshell.src.Commands;
 
-public abstract class ShellCommand(Shell shell, string command)
+public abstract class ShellCommand(TextWriter outputWriter, string command, string[] args)
 {
-	protected Shell Shell => shell;
+	protected TextWriter OutputWriter => outputWriter;
 	public string Command => command;
-	public string[] Args { get; set; } = [];
+	public string[] Args => args;
 
 	public abstract bool Execute();
 }
