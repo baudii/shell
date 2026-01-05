@@ -33,7 +33,14 @@ public sealed class DoubleQuotesParseState(List<char> cur, List<string> res) : I
 	{
 		if (_ignoreEscape.Contains(c))
 		{
-			cur.Add(c);
+			if (c == 'n')
+			{
+				cur.Add('\n');
+			}
+			else
+			{
+				cur.Add(c);
+			}
 		}
 		else
 		{
