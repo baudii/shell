@@ -7,11 +7,13 @@ public class OutputWriter(TextWriter outputWriter, TextWriter errorWriter) : IOu
 	public void WriteOutput(string msg)
 	{
 		_outputWriter.WriteLine(msg);
+		_outputWriter.Flush();
 	}
 
 	public void WriteError(string msg)
 	{
 		_errorWriter.WriteLine(msg);
+		_errorWriter.Flush();
 	}
 
 	public void RedirectOutput(TextWriter output)

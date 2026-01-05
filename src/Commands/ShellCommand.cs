@@ -2,7 +2,8 @@
 
 namespace codecraftersshell.src.Commands;
 
-public abstract class ShellCommand(IOutputWriter outputWriter, string command, string[] args)
+public abstract class ShellCommand(
+	IOutputWriter outputWriter, string command, string[] args)
 {
 	protected IOutputWriter OutputWriter => outputWriter;
 	public string Command => command;
@@ -12,14 +13,30 @@ public abstract class ShellCommand(IOutputWriter outputWriter, string command, s
 
 	public bool Execute()
 	{
-		foreach (var arg in Args)
+		string? destination = null;
+		for (int i = 0; i < Args.Length; i++)
 		{
-			if (arg.EndsWith('>'))
+			if (Args[i] is ">" or "1>")
 			{
+				if (i + 1 < Args.Length)
+				{
+					destination = Args[i + 1];
+				}
 
+				break;
 			}
 		}
 
-		return ExecuteCommand();
+		Stream? stream = null;
+		if (!string.IsNullOrWhiteSpace(destination))
+		{
+			stream = File.Open(destination, FileMode.OpenOrCreate, FileAccess.ReadWrite);
+			var writer = new StreamWriter(stream);
+			OutputWriter.RedirectOutput(writer);
+		}
+
+		var ret = ExecuteCommand();
+		stream?.Dispose();
+		return ret;
 	}
 }
