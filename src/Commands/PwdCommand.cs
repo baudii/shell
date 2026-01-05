@@ -6,7 +6,7 @@ public class PwdCommand(
 	string[] args)
 : ShellCommand(outputWriter, "pwd", args)
 {
-	public override bool Execute()
+	protected override bool ExecuteCommand()
 	{
 		OutputWriter.WriteLine(workingDirectoryController.Get());
 		return true;

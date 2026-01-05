@@ -2,7 +2,7 @@
 
 public class CommandNotFound(TextWriter outputWriter, string command, string[] args) : ShellCommand(outputWriter, command, args)
 {
-	public override bool Execute()
+	protected override bool ExecuteCommand()
 	{
 		OutputWriter.WriteLine($"{Command}: command not found");
 		return true;

@@ -6,5 +6,10 @@ public abstract class ShellCommand(TextWriter outputWriter, string command, stri
 	public string Command => command;
 	public string[] Args => args;
 
-	public abstract bool Execute();
+	protected abstract bool ExecuteCommand();
+
+	public bool Execute()
+	{
+		return ExecuteCommand();
+	}
 }

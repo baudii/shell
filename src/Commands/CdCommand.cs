@@ -6,7 +6,7 @@ public class CdCommand(
 	string[] args)
 : ShellCommand(outputWriter, "cd", args)
 {
-	public override bool Execute()
+	protected override bool ExecuteCommand()
 	{
 		var path = Args.FirstOrDefault();
 		if (path == "~")

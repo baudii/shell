@@ -2,7 +2,7 @@
 
 public class ExitCommand(TextWriter outputWriter, string[] args) : ShellCommand(outputWriter, "exit", args)
 {
-	public override bool Execute()
+	protected override bool ExecuteCommand()
 	{
 		return false;
 	}

@@ -2,7 +2,7 @@
 
 public class EchoCommand(TextWriter outputWriter, string[] args) : ShellCommand(outputWriter, "echo", args)
 {
-	public override bool Execute()
+	protected override bool ExecuteCommand()
 	{
 		OutputWriter.WriteLine(string.Join(' ', Args));
 		return true;

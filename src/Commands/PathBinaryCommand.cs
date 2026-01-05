@@ -11,7 +11,7 @@ public class PathBinaryCommand(
 : ShellCommand(outputWriter, command, args)
 {
 	public string ExecutablePath => executablePath;
-	public override bool Execute()
+	protected override bool ExecuteCommand()
 	{
 		var process = new Process();
 		process.StartInfo.FileName = Command;

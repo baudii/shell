@@ -7,9 +7,9 @@ public class TypeCommand(
 	string[] args)
 : ShellCommand(outputWriter, "type", args)
 {
-	public override bool Execute()
+	protected override bool ExecuteCommand()
 	{
-		var command = string.Join(' ', Args);
+		var command = Args[0];
 		if (shell.IsCommandBuiltIn(command))
 		{
 			OutputWriter.WriteLine($"{command} is a shell builtin");
