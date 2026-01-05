@@ -1,8 +1,10 @@
-﻿namespace codecraftersshell.src.Commands;
+﻿using codecraftersshell.src.Output;
 
-public abstract class ShellCommand(TextWriter outputWriter, string command, string[] args)
+namespace codecraftersshell.src.Commands;
+
+public abstract class ShellCommand(IOutputWriter outputWriter, string command, string[] args)
 {
-	protected TextWriter OutputWriter => outputWriter;
+	protected IOutputWriter OutputWriter => outputWriter;
 	public string Command => command;
 	public string[] Args => args;
 
@@ -10,6 +12,14 @@ public abstract class ShellCommand(TextWriter outputWriter, string command, stri
 
 	public bool Execute()
 	{
+		foreach (var arg in Args)
+		{
+			if (arg.EndsWith('>'))
+			{
+
+			}
+		}
+
 		return ExecuteCommand();
 	}
 }

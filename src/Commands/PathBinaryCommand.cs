@@ -1,9 +1,10 @@
-﻿using System.Diagnostics;
+﻿using codecraftersshell.src.Output;
+using System.Diagnostics;
 
 namespace codecraftersshell.src.Commands;
 
 public class PathBinaryCommand(
-	TextWriter outputWriter,
+	IOutputWriter outputWriter,
 	IWorkingDirectoryController workingDirectoryController,
 	string command,
 	string executablePath,
@@ -14,6 +15,7 @@ public class PathBinaryCommand(
 	protected override bool ExecuteCommand()
 	{
 		var process = new Process();
+		process.StartInfo.RedirectStandardOutput = true;
 		process.StartInfo.FileName = Command;
 		foreach (var arg in Args)
 		{

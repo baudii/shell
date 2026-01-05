@@ -1,30 +1,32 @@
 ﻿using codecraftersshell.src.Commands;
 using codecraftersshell.src.inputparser;
+using codecraftersshell.src.Output;
 
 namespace codecraftersshell.src;
 
 public class Shell
 {
+	private readonly Dictionary<string, Func<string[], ShellCommand>> _commandFactory;
+
 	private readonly IPathEnvResolver _pathEnvResolver;
 	private readonly IWorkingDirectoryController _workingDirectoryController;
-	private readonly Dictionary<string, Func<string[], ShellCommand>> _commandFactory;
-	private readonly TextWriter _mainWriter;
+	private readonly IOutputWriter _outputWriter;
 
 	public Shell(
-		TextWriter writer,
 		IPathEnvResolver pathEnvResolver,
-		IWorkingDirectoryController workingDirectoryController)
+		IWorkingDirectoryController workingDirectoryController,
+		IOutputWriter outputWriter)
 	{
-		_mainWriter = writer;
+		_outputWriter = outputWriter;
 		_pathEnvResolver = pathEnvResolver;
 		_workingDirectoryController = workingDirectoryController;
 		_commandFactory = new()
 		{
-			{ "echo", (args) => new EchoCommand(_mainWriter, args) },
-			{ "type", (args) => new TypeCommand(_mainWriter, this, pathEnvResolver, args) },
-			{ "exit", (args) => new ExitCommand(_mainWriter, args) },
-			{ "pwd",  (args) => new PwdCommand(_mainWriter, _workingDirectoryController, args) },
-			{ "cd",  (args) => new CdCommand(_mainWriter, _workingDirectoryController, args) },
+			{ "echo", (args) => new EchoCommand(_outputWriter, args) },
+			{ "type", (args) => new TypeCommand(_outputWriter, this, pathEnvResolver, args) },
+			{ "exit", (args) => new ExitCommand(_outputWriter, args) },
+			{ "pwd",  (args) => new PwdCommand(_outputWriter, _workingDirectoryController, args) },
+			{ "cd",  (args) => new CdCommand(_outputWriter, _workingDirectoryController, args) },
 		};
 	}
 
@@ -65,9 +67,9 @@ public class Shell
 		var executablePath = _pathEnvResolver.ResolveCommand(commandData.Command);
 		if (!string.IsNullOrWhiteSpace(executablePath))
 		{
-			return new PathBinaryCommand(_mainWriter, _workingDirectoryController, commandData.Command, executablePath, commandData.Args);
+			return new PathBinaryCommand(_outputWriter, _workingDirectoryController, commandData.Command, executablePath, commandData.Args);
 		}
 
-		return new CommandNotFound(_mainWriter, commandData.Command, commandData.Args);
+		return new CommandNotFound(_outputWriter, commandData.Command, commandData.Args);
 	}
 }

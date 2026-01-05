@@ -1,10 +1,12 @@
-﻿namespace codecraftersshell.src.Commands;
+﻿using codecraftersshell.src.Output;
 
-public class EchoCommand(TextWriter outputWriter, string[] args) : ShellCommand(outputWriter, "echo", args)
+namespace codecraftersshell.src.Commands;
+
+public class EchoCommand(IOutputWriter outputWriter, string[] args) : ShellCommand(outputWriter, "echo", args)
 {
 	protected override bool ExecuteCommand()
 	{
-		OutputWriter.WriteLine(string.Join(' ', Args));
+		OutputWriter.WriteOutput(string.Join(' ', Args));
 		return true;
 	}
 }

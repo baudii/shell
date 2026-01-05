@@ -1,7 +1,9 @@
-﻿namespace codecraftersshell.src.Commands;
+﻿using codecraftersshell.src.Output;
+
+namespace codecraftersshell.src.Commands;
 
 public class TypeCommand(
-	TextWriter outputWriter,
+	IOutputWriter outputWriter,
 	Shell shell,
 	IPathEnvResolver pathEnvResolver,
 	string[] args)
@@ -12,18 +14,18 @@ public class TypeCommand(
 		var command = Args[0];
 		if (shell.IsCommandBuiltIn(command))
 		{
-			OutputWriter.WriteLine($"{command} is a shell builtin");
+			OutputWriter.WriteOutput($"{command} is a shell builtin");
 		}
 		else
 		{
 			var commandFile = pathEnvResolver.ResolveCommand(command);
 			if (!string.IsNullOrEmpty(commandFile))
 			{
-				OutputWriter.WriteLine($"{command} is {commandFile}");
+				OutputWriter.WriteOutput($"{command} is {commandFile}");
 			}
 			else
 			{
-				OutputWriter.WriteLine($"{command}: not found");
+				OutputWriter.WriteError($"{command}: not found");
 			}
 		}
 

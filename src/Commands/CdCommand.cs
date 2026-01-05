@@ -1,7 +1,9 @@
-﻿namespace codecraftersshell.src.Commands;
+﻿using codecraftersshell.src.Output;
+
+namespace codecraftersshell.src.Commands;
 
 public class CdCommand(
-	TextWriter outputWriter,
+	IOutputWriter outputWriter,
 	IWorkingDirectoryController workingDirectoryController,
 	string[] args)
 : ShellCommand(outputWriter, "cd", args)
@@ -24,7 +26,7 @@ public class CdCommand(
 		}
 		else if (!Path.Exists(path))
 		{
-			OutputWriter.WriteLine($"cd: {path}: No such file or directory");
+			OutputWriter.WriteError($"cd: {path}: No such file or directory");
 		}
 		else if (Directory.Exists(path))
 		{
