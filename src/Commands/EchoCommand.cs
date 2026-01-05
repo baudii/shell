@@ -6,7 +6,7 @@ public class EchoCommand(IOutputWriter outputWriter, string[] args) : ShellComma
 {
 	protected override bool ExecuteCommand()
 	{
-		OutputWriter.WriteOutput(Args[0]);
+		OutputWriter.WriteOutput(string.Join(' ', Args));
 		return true;
 	}
 }
