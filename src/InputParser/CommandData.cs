@@ -1,4 +1,4 @@
-﻿namespace codecraftersshell.src.inputparser;
+﻿namespace codecraftersshell.src.InputParser;
 
 public class CommandData(string command, string[] args)
 {
@@ -9,7 +9,7 @@ public class CommandData(string command, string[] args)
 	{
 		var cur = new List<char>();
 		var res = new List<string>();
-		InputParseState curState = new NormalParseState(cur, res);
+		IState curState = new NormalParseState(cur, res);
 		foreach (var ch in input)
 		{
 			var newState = curState.HandleChar(ch);

@@ -1,5 +1,5 @@
 ﻿using codecraftersshell.src.Commands;
-using codecraftersshell.src.inputparser;
+using codecraftersshell.src.InputParser;
 using codecraftersshell.src.Output;
 
 namespace codecraftersshell.src;

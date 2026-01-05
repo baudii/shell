@@ -1,8 +1,8 @@
-﻿namespace codecraftersshell.src.inputparser;
+﻿namespace codecraftersshell.src.InputParser;
 
-public sealed class NormalParseState(List<char> cur, List<string> res) : InputParseState
+public sealed class NormalParseState(List<char> cur, List<string> res) : IState
 {
-	public override InputParseState HandleChar(char c)
+	public IState HandleChar(char c)
 	{
 		if (c == '\\')
 		{

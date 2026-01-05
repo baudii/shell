@@ -1,8 +1,8 @@
-﻿namespace codecraftersshell.src.inputparser;
+﻿namespace codecraftersshell.src.InputParser;
 
-public sealed class EscapeParseState(InputParseState previousState, List<char> cur) : InputParseState
+public sealed class EscapeParseState(IState previousState, List<char> cur) : IState
 {
-	public override InputParseState HandleChar(char c)
+	public IState HandleChar(char c)
 	{
 		cur.Add(c);
 		return previousState;

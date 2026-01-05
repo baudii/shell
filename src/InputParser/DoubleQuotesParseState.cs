@@ -1,11 +1,11 @@
-﻿namespace codecraftersshell.src.inputparser;
+﻿namespace codecraftersshell.src.InputParser;
 
-public sealed class DoubleQuotesParseState(List<char> cur, List<string> res) : InputParseState
+public sealed class DoubleQuotesParseState(List<char> cur, List<string> res) : IState
 {
 	private readonly char[] _ignoreEscape = ['$', '"', '\\', '`'];
 	private bool _escapeSeen = false;
 
-	public override InputParseState HandleChar(char c)
+	public IState HandleChar(char c)
 	{
 		if (_escapeSeen)
 		{
