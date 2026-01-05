@@ -10,7 +10,10 @@ public class Shell
 	private readonly Dictionary<string, Func<string[], ShellCommand>> _commandFactory;
 	private readonly TextWriter _mainWriter;
 
-	public Shell(TextWriter writer, IPathEnvResolver pathEnvResolver, IWorkingDirectoryController workingDirectoryController)
+	public Shell(
+		TextWriter writer,
+		IPathEnvResolver pathEnvResolver,
+		IWorkingDirectoryController workingDirectoryController)
 	{
 		_mainWriter = writer;
 		_pathEnvResolver = pathEnvResolver;
@@ -25,16 +28,29 @@ public class Shell
 		};
 	}
 
+	public void Run()
+	{
+		while (true)
+		{
+			// Console.Write(Environment.CurrentDirectory);
+			Console.Write("$ ");
+			var input = Console.ReadLine();
+			if (string.IsNullOrWhiteSpace(input))
+			{
+				continue;
+			}
+
+			var shellCommand = ParseCommand(input);
+			if (!shellCommand.Execute())
+			{
+				break;
+			}
+		}
+	}
+
 	public bool IsCommandBuiltIn(string command)
 	{
 		return _commandFactory.ContainsKey(command);
-	}
-
-	public bool ProcessInput(string? input)
-	{
-
-		var shellCommand = ParseCommand(input);
-		return shellCommand.Execute();
 	}
 
 	private ShellCommand ParseCommand(string input)
