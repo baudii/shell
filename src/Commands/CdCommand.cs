@@ -1,6 +1,10 @@
 ﻿namespace codecraftersshell.src.Commands;
 
-public class CdCommand(TextWriter outputWriter, string[] args) : ShellCommand(outputWriter, "cd", args)
+public class CdCommand(
+	TextWriter outputWriter,
+	IWorkingDirectoryController workingDirectoryController,
+	string[] args)
+: ShellCommand(outputWriter, "cd", args)
 {
 	public override bool Execute()
 	{
@@ -15,7 +19,7 @@ public class CdCommand(TextWriter outputWriter, string[] args) : ShellCommand(ou
 
 			if (!string.IsNullOrWhiteSpace(home))
 			{
-				Environment.CurrentDirectory = home;
+				workingDirectoryController.Set(home);
 			}
 		}
 		else if (!Path.Exists(path))
@@ -24,7 +28,7 @@ public class CdCommand(TextWriter outputWriter, string[] args) : ShellCommand(ou
 		}
 		else if (Directory.Exists(path))
 		{
-			Environment.CurrentDirectory = path;
+			workingDirectoryController.Set(path);
 		}
 
 		return true;

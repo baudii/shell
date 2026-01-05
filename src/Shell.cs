@@ -6,13 +6,15 @@ namespace codecraftersshell.src;
 public class Shell
 {
 	private readonly IPathEnvResolver _pathEnvResolver;
+	private readonly IWorkingDirectoryController _workingDirectoryController;
 	private readonly Dictionary<string, Func<string[], ShellCommand>> _commandFactory;
 	private readonly TextWriter _mainWriter;
 
-	public Shell(TextWriter writer, IPathEnvResolver pathEnvResolver)
+	public Shell(TextWriter writer, IPathEnvResolver pathEnvResolver, IWorkingDirectoryController workingDirectoryController)
 	{
 		_mainWriter = writer;
 		_pathEnvResolver = pathEnvResolver;
+		_workingDirectoryController = workingDirectoryController;
 		_commandFactory = new()
 		{
 			{ "echo", (args) => new EchoCommand(_mainWriter, args) },
