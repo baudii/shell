@@ -1,9 +1,14 @@
 ﻿namespace codecraftersshell.src.InputParser;
 
-public sealed class NormalParseState(List<char> cur, List<string> res) : IState
+public sealed class NormalParseState(List<char> cur) : IState
 {
 	public IState HandleChar(char c)
 	{
+		if (char.IsWhiteSpace(c))
+		{
+			throw new ArgumentException($"Whitespace is not allowed");
+		}
+
 		if (c == '\\')
 		{
 			return new EscapeParseState(this, cur);
@@ -11,23 +16,12 @@ public sealed class NormalParseState(List<char> cur, List<string> res) : IState
 
 		if (c == '"')
 		{
-			return new DoubleQuotesParseState(cur, res);
+			return new DoubleQuotesParseState(cur);
 		}
 
 		if (c == '\'')
 		{
-			return new SingleQuotesParseState(cur, res);
-		}
-
-		if (char.IsWhiteSpace(c))
-		{
-			if (cur.Count > 0)
-			{
-				res.Add(new string([.. cur]));
-				cur.Clear();
-			}
-
-			return this;
+			return new SingleQuotesParseState(cur);
 		}
 
 		cur.Add(c);

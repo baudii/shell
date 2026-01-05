@@ -1,6 +1,6 @@
 ﻿namespace codecraftersshell.src.InputParser;
 
-public sealed class DoubleQuotesParseState(List<char> cur, List<string> res) : IState
+public sealed class DoubleQuotesParseState(List<char> cur) : IState
 {
 	private readonly char[] _ignoreEscape = ['$', '"', '\\', '`'];
 	private bool _escapeSeen = false;
@@ -22,7 +22,7 @@ public sealed class DoubleQuotesParseState(List<char> cur, List<string> res) : I
 
 		if (c == '"')
 		{
-			return new NormalParseState(cur, res);
+			return new NormalParseState(cur);
 		}
 
 		cur.Add(c);
