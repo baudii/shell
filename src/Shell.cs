@@ -1,4 +1,5 @@
 ﻿using codecraftersshell.src.Commands;
+using codecraftersshell.src.inputparser;
 
 namespace codecraftersshell.src;
 
@@ -47,7 +48,7 @@ public class Shell
 
 	private ShellCommand ParseCommand(string commandAndArgs)
 	{
-		var split = SplitCommand(commandAndArgs);
+		var split = InputParser.SplitShellInput(commandAndArgs);
 		var command = split[0];
 		var args = split[1..];
 
@@ -67,69 +68,5 @@ public class Shell
 		}
 
 		return new CommandNotFound(this, command);
-	}
-
-	public static string[] SplitCommand(string command)
-	{
-		var res = new List<string>();
-		var cur = new List<char>();
-		char? quoteChar = null;
-		bool escape = false;
-		for (int i = 0; i < command.Length; i++)
-		{
-			if (escape)
-			{
-				cur.Add(command[i]);
-				escape = false;
-				continue;
-			}
-
-			if (quoteChar != null)
-			{
-				if (command[i] == quoteChar)
-				{
-					quoteChar = null;
-				}
-				else
-				{
-					cur.Add(command[i]);
-				}
-
-				continue;
-			}
-
-			if (command[i] is '\'' or '\"')
-			{
-				quoteChar = command[i];
-				continue;
-			}
-
-			if (command[i] == '\\')
-			{
-				escape = true;
-				continue;
-			}
-
-			if (char.IsWhiteSpace(command[i]))
-			{
-				if (cur.Count > 0)
-				{
-					res.Add(new string([.. cur]));
-					cur.Clear();
-				}
-
-				continue;
-			}
-
-			cur.Add(command[i]);
-		}
-
-		if (cur.Count > 0)
-		{
-			res.Add(new string([.. cur]));
-			cur.Clear();
-		}
-
-		return [.. res];
 	}
 }
