@@ -2,7 +2,7 @@
 
 public sealed class DoubleQuotesParseState(List<char> cur, List<string> res) : InputParseState
 {
-	private readonly char[] _ignoreEscape = ['$', '"', '\\', '`', 'n'];
+	private readonly char[] _ignoreEscape = ['$', '"', '\\', '`'];
 	private bool _escapeSeen = false;
 
 	public override InputParseState HandleChar(char c)
@@ -33,14 +33,7 @@ public sealed class DoubleQuotesParseState(List<char> cur, List<string> res) : I
 	{
 		if (_ignoreEscape.Contains(c))
 		{
-			if (c == 'n')
-			{
-				cur.Add('\n');
-			}
-			else
-			{
-				cur.Add(c);
-			}
+			cur.Add(c);
 		}
 		else
 		{
