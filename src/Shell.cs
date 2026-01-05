@@ -20,8 +20,8 @@ public class Shell
 			{ "echo", (args) => new EchoCommand(_mainWriter, args) },
 			{ "type", (args) => new TypeCommand(_mainWriter, this, pathEnvResolver, args) },
 			{ "exit", (args) => new ExitCommand(_mainWriter, args) },
-			{ "pwd",  (args) => new PwdCommand(_mainWriter, args) },
-			{ "cd",  (args) => new CdCommand(_mainWriter, args) },
+			{ "pwd",  (args) => new PwdCommand(_mainWriter, _workingDirectoryController, args) },
+			{ "cd",  (args) => new CdCommand(_mainWriter, _workingDirectoryController, args) },
 		};
 	}
 
@@ -32,10 +32,6 @@ public class Shell
 
 	public bool ProcessInput(string? input)
 	{
-		if (string.IsNullOrWhiteSpace(input))
-		{
-			return true;
-		}
 
 		var shellCommand = ParseCommand(input);
 		return shellCommand.Execute();
@@ -53,7 +49,7 @@ public class Shell
 		var executablePath = _pathEnvResolver.ResolveCommand(commandData.Command);
 		if (!string.IsNullOrWhiteSpace(executablePath))
 		{
-			return new PathBinaryCommand(_mainWriter, commandData.Command, executablePath, commandData.Args);
+			return new PathBinaryCommand(_mainWriter, _workingDirectoryController, commandData.Command, executablePath, commandData.Args);
 		}
 
 		return new CommandNotFound(_mainWriter, commandData.Command, commandData.Args);
