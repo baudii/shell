@@ -3,6 +3,7 @@
 public class AutoCompletionHandler : IAutoCompleteHandler
 {
 	private readonly Trie _trie;
+	private bool _tabFlag;
 	public AutoCompletionHandler(string[] words)
 	{
 		_trie = new();
@@ -21,6 +22,21 @@ public class AutoCompletionHandler : IAutoCompleteHandler
 			return [string.Concat(complete.AsSpan(text.Length), " ")];
 		}
 
-		return ["\x07"];
+		if (!_tabFlag)
+		{
+			Console.Write("\x07");
+		}
+		else
+		{
+			if (_trie.TryFindAll(text, out var allCompletes))
+			{
+				Console.WriteLine();
+				Console.WriteLine(string.Join("  ", allCompletes));
+				Console.Write($"$ {text}");
+			}
+		}
+
+		_tabFlag = !_tabFlag;
+		return [];
 	}
 }
