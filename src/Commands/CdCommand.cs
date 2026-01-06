@@ -26,7 +26,7 @@ public class CdCommand(
 		}
 		else if (!Path.Exists(path))
 		{
-			OutputWriter.WriteError($"cd: {path}: No such file or directory");
+			OutputWriter.WriteLine($"cd: {path}: No such file or directory", OutputType.Error);
 		}
 		else if (Directory.Exists(path))
 		{

@@ -1,20 +1,18 @@
-﻿namespace codecraftersshell.src.InputParser;
+﻿namespace codecraftersshell.src.InputParsers;
 
-public class CommandData(string command, string[] args)
+public static class InputParser
 {
-	public string Command => command;
-	public string[] Args => args;
-
-	public static CommandData CreateFromRawInput(string input)
+	public static string[] ParseRawInput(string input)
 	{
 		var cur = new List<char>();
 		var res = new List<string>();
 		IState curState = new NormalParseState(cur);
 		foreach (var ch in input)
 		{
-			if (char.IsWhiteSpace(ch))
+			if (curState is NormalParseState && char.IsWhiteSpace(ch))
 			{
 				Flush(cur, res);
+				continue;
 			}
 
 			var newState = curState.HandleChar(ch);
@@ -26,7 +24,7 @@ public class CommandData(string command, string[] args)
 			res.Add(new string([.. cur]));
 		}
 
-		return new CommandData(res[0], [.. res[1..]]);
+		return [..res];
 	}
 
 	private static void Flush(List<char> cur, List<string> res)
@@ -36,7 +34,8 @@ public class CommandData(string command, string[] args)
 			return;
 		}
 
-		res.Add(new string([.. cur]));
+		var word = new string([..cur]);
+		res.Add(word);
 		cur.Clear();
 	}
 }

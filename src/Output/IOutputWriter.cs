@@ -2,8 +2,5 @@
 
 public interface IOutputWriter
 {
-	void WriteOutput(string msg);
-	void WriteError(string msg);
-	void RedirectOutput(TextWriter output);
-	void RedirectError(TextWriter error);
+	void WriteLine(string msg, OutputType outputType = OutputType.Output);
 }

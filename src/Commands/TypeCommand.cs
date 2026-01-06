@@ -14,18 +14,18 @@ public class TypeCommand(
 		var command = Args[0];
 		if (shell.IsCommandBuiltIn(command))
 		{
-			OutputWriter.WriteOutput($"{command} is a shell builtin");
+			OutputWriter.WriteLine($"{command} is a shell builtin");
 		}
 		else
 		{
 			var commandFile = pathEnvResolver.ResolveCommand(command);
 			if (!string.IsNullOrEmpty(commandFile))
 			{
-				OutputWriter.WriteOutput($"{command} is {commandFile}");
+				OutputWriter.WriteLine($"{command} is {commandFile}");
 			}
 			else
 			{
-				OutputWriter.WriteError($"{command}: not found");
+				OutputWriter.WriteLine($"{command}: not found", OutputType.Error);
 			}
 		}
 

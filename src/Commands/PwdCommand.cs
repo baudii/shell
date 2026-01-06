@@ -10,7 +10,7 @@ public class PwdCommand(
 {
 	protected override bool ExecuteCommand()
 	{
-		OutputWriter.WriteOutput(workingDirectoryController.Get());
+		OutputWriter.WriteLine(workingDirectoryController.Get());
 		return true;
 	}
 }

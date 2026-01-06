@@ -42,7 +42,7 @@ public class PathBinaryCommand(
 			return;
 		}
 
-		OutputWriter.WriteOutput(e.Data);
+		OutputWriter.WriteLine(e.Data);
 	}
 
 	private void ErrorDataReceivedHandler(object sender, DataReceivedEventArgs e)
@@ -52,6 +52,6 @@ public class PathBinaryCommand(
 			return;
 		}
 
-		OutputWriter.WriteError(e.Data);
+		OutputWriter.WriteLine(e.Data, OutputType.Error);
 	}
 }

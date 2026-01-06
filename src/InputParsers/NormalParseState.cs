@@ -1,4 +1,4 @@
-﻿namespace codecraftersshell.src.InputParser;
+﻿namespace codecraftersshell.src.InputParsers;
 
 public sealed class NormalParseState(List<char> cur) : IState
 {

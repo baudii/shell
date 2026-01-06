@@ -7,7 +7,7 @@ public class CommandNotFound(
 {
 	protected override bool ExecuteCommand()
 	{
-		OutputWriter.WriteError($"{Command}: command not found");
+		OutputWriter.WriteLine($"{Command}: command not found", OutputType.Error);
 		return true;
 	}
 }

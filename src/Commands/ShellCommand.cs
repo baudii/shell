@@ -3,8 +3,9 @@
 namespace codecraftersshell.src.Commands;
 
 public abstract class ShellCommand(
-	IOutputWriter outputWriter, string command, string[] args)
+	IOutputWriter outputWriter, string command, string[] args) : IDisposable
 {
+	private bool _disposed = false;
 	protected IOutputWriter OutputWriter => outputWriter;
 	public string Command => command;
 	public string[] Args => args;
@@ -13,42 +14,27 @@ public abstract class ShellCommand(
 
 	public bool Execute()
 	{
-		Stream? outputStream = null;
-		Stream? errorStream = null;
-		for (int i = 0; i < Args.Length; i++)
+		return ExecuteCommand();
+	}
+
+	public void Dispose()
+	{
+		Dispose(true);
+		GC.SuppressFinalize(this);
+	}
+
+	protected virtual void Dispose(bool disposing)
+	{
+		if (_disposed)
 		{
-			if (Args[i] is ">" or "1>")
-			{
-				if (i + 1 < Args.Length)
-				{
-					var destination = Args[i + 1];
-					outputStream = File.Open(destination, FileMode.OpenOrCreate, FileAccess.ReadWrite);
-					var writer = new StreamWriter(outputStream);
-					OutputWriter.RedirectOutput(writer);
-				}
-
-				args = args[..i];
-				break;
-			}
-
-			if (Args[i] is "2>")
-			{
-				if (i + 1 < Args.Length)
-				{
-					var destination = Args[i + 1];
-					errorStream = File.Open(destination, FileMode.OpenOrCreate, FileAccess.ReadWrite);
-					var writer = new StreamWriter(errorStream);
-					OutputWriter.RedirectError(writer);
-				}
-
-				args = args[..i];
-				break;
-			}
+			return;
 		}
 
-		var res = ExecuteCommand();
-		outputStream?.Dispose();
-		errorStream?.Dispose();
-		return res;
+		if (disposing)
+		{
+			(OutputWriter as IDisposable)?.Dispose();
+		}
+
+		_disposed = true;
 	}
 }
