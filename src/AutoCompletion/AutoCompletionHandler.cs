@@ -31,7 +31,7 @@ public class AutoCompletionHandler : IAutoCompleteHandler
 			if (_trie.TryFindAll(text, out var allCompletes))
 			{
 				Console.WriteLine();
-				Console.WriteLine(string.Join("  ", allCompletes));
+				Console.WriteLine(string.Join("  ", allCompletes.OrderBy(x => x)));
 				Console.Write($"$ {text}");
 			}
 		}
