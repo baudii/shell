@@ -33,11 +33,13 @@ public class Shell
 
 	public void Run()
 	{
+		string[] commands = [.. _commandFactory.Keys];
+		ReadLine.AutoCompletionHandler = new AutoCompletionHandler(commands);
 		ReadLine.HistoryEnabled = true;
-		ReadLine.AutoCompletionHandler = new AutoCompletionHandler([.. _commandFactory.Keys]);
+
 		while (true)
 		{
-			// Console.Write(Environment.CurrentDirectory);
+			// Console.Write(Environment.CurrentDirectory
 			var input = ReadLine.Read(prompt: "$ ");
 			if (string.IsNullOrWhiteSpace(input))
 			{
@@ -66,24 +68,14 @@ public class Shell
 		for (; i < commandWords.Length; i++)
 		{
 			var word = commandWords[i];
-			if (word is ">" or "1>" or ">>" or "1>>")
+			if (word is ">" or "1>" or ">>" or "1>>" or "2>" or "2>>")
 			{
-				var redirectType = word is ">>" or "1>>" ? RedirectType.Append : RedirectType.Overwrite;
 				if (i + 1 < commandWords.Length)
 				{
+					var redirectType = word.EndsWith(">>", StringComparison.Ordinal) ? RedirectType.Append : RedirectType.Overwrite;
+					var outputType = word.StartsWith('2') ? OutputType.Error : OutputType.Output;
 					var destination = commandWords[i + 1];
-					outputWriter.RedirectToFile(destination, redirectType: redirectType);
-				}
-
-				break;
-			}
-			else if (word is "2>" or "2>>")
-			{
-				var redirectType = word is "2>>" ? RedirectType.Append : RedirectType.Overwrite;
-				if (i + 1 < commandWords.Length)
-				{
-					var destination = commandWords[i + 1];
-					outputWriter.RedirectToFile(destination, OutputType.Error, redirectType: redirectType);
+					outputWriter.RedirectToFile(destination, outputType, redirectType);
 				}
 
 				break;

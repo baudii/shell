@@ -12,13 +12,13 @@ public class AutoCompletionHandler : IAutoCompleteHandler
 		}
 	}
 
-	public char[] Separators { get; set; } = [];
+	public char[] Separators { get; set; } = [.."abcdefghijklmnopqrstuvwxyz"];
 
 	public string[] GetSuggestions(string text, int index)
 	{
 		if (_trie.TryFind(text, out var complete))
 		{
-			return [complete + ' '];
+			return [string.Concat(complete.AsSpan(text.Length), " ")];
 		}
 
 		return [];

@@ -19,12 +19,11 @@ public class Trie
 			node = next;
 		}
 
-		node.IsTerminal = true;
+		node.TerminalString = word;
 	}
 
 	public bool TryFind(string word, out string result)
 	{
-		List<char> ret = [];
 		var node = _root;
 		for (int i = 0; i < word.Length; i++)
 		{
@@ -35,11 +34,10 @@ public class Trie
 				return false;
 			}
 
-			ret.Add(ch);
 			node = next;
 		}
 
-		while (!node.IsTerminal)
+		while (node.TerminalString is null)
 		{
 			if (node.Next.Count != 1)
 			{
@@ -48,11 +46,10 @@ public class Trie
 			}
 
 			var next = node.Next.First();
-			ret.Add(next.Key);
 			node = next.Value;
 		}
 
-		result = new string([.. ret]);
+		result = node.TerminalString;
 		return true;
 	}
 }
