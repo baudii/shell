@@ -11,21 +11,23 @@ public class TypeCommand(
 {
 	protected override bool ExecuteCommand()
 	{
-		var command = Args[0];
-		if (shell.IsCommandBuiltIn(command))
+		foreach (var command in Args)
 		{
-			OutputWriter.WriteLine($"{command} is a shell builtin");
-		}
-		else
-		{
-			var commandFile = pathEnvResolver.ResolveCommand(command);
-			if (!string.IsNullOrEmpty(commandFile))
+			if (shell.IsCommandBuiltIn(command))
 			{
-				OutputWriter.WriteLine($"{command} is {commandFile}");
+				OutputWriter.WriteLine($"{command} is a shell builtin");
 			}
 			else
 			{
-				OutputWriter.WriteLine($"{command}: not found", OutputType.Error);
+				var commandFile = pathEnvResolver.ResolveCommand(command);
+				if (!string.IsNullOrEmpty(commandFile))
+				{
+					OutputWriter.WriteLine($"{command} is {commandFile}");
+				}
+				else
+				{
+					OutputWriter.WriteLine($"{command}: not found", OutputType.Error);
+				}
 			}
 		}
 
