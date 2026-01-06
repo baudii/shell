@@ -1,4 +1,5 @@
-﻿using codecraftersshell.src.Commands;
+﻿using codecraftersshell.src.AutoCompletion;
+using codecraftersshell.src.Commands;
 using codecraftersshell.src.InputParsers;
 using codecraftersshell.src.Output;
 
@@ -32,11 +33,12 @@ public class Shell
 
 	public void Run()
 	{
+		ReadLine.HistoryEnabled = true;
+		ReadLine.AutoCompletionHandler = new AutoCompletionHandler([.. _commandFactory.Keys]);
 		while (true)
 		{
 			// Console.Write(Environment.CurrentDirectory);
-			Console.Write("$ ");
-			var input = Console.ReadLine();
+			var input = ReadLine.Read(prompt: "$ ");
 			if (string.IsNullOrWhiteSpace(input))
 			{
 				continue;
