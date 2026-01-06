@@ -21,6 +21,6 @@ public class AutoCompletionHandler : IAutoCompleteHandler
 			return [string.Concat(complete.AsSpan(text.Length), " ")];
 		}
 
-		return [];
+		return ["\x07"];
 	}
 }
