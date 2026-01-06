@@ -2,48 +2,29 @@
 
 public class PathEnvResolver : IPathEnvResolver
 {
+	private readonly Dictionary<string, string> _commandToPath;
+
+	public PathEnvResolver()
+	{
+		_commandToPath = [];
+		foreach (var file in EnumerateAllExecutables())
+		{
+			var key = Path.GetFileNameWithoutExtension(file);
+			_commandToPath.TryAdd(key, file);
+		}
+	}
+
 	public string? ResolveCommand(string command)
 	{
-		var pathEnumerable = EnumeratePathEnv();
-		foreach (var pathDir in pathEnumerable)
-		{
-			var attr = File.GetAttributes(pathDir);
-			if ((attr & FileAttributes.Directory) != 0)
-			{
-				var binary = FindBinaryInDirectory(command, pathDir);
-				if (!string.IsNullOrWhiteSpace(binary))
-				{
-					return binary;
-				}
-			}
-		}
-
-		return null;
+		return _commandToPath.GetValueOrDefault(command);
 	}
 
-	private static string? FindBinaryInDirectory(string command, string directory)
+	public ICollection<string> GetAllExecutables()
 	{
-		string commandFile = Path.Combine(directory, command);
-		if (OperatingSystem.IsWindows())
-		{
-			return ToWindowsExecutable(commandFile);
-		}
-
-		if (!File.Exists(commandFile))
-		{
-			return null;
-		}
-
-		var fileMode = File.GetUnixFileMode(commandFile);
-		if ((fileMode & (UnixFileMode.OtherExecute | UnixFileMode.GroupExecute | UnixFileMode.UserExecute)) == 0)
-		{
-			return null;
-		}
-
-		return commandFile;
+		return _commandToPath.Keys;
 	}
 
-	private static string? ToWindowsExecutable(string file)
+	private static HashSet<string> GetWindowsExtensions()
 	{
 		var pathExtEnv = Environment.GetEnvironmentVariable("PATHEXT");
 		if (string.IsNullOrWhiteSpace(pathExtEnv))
@@ -51,28 +32,16 @@ public class PathEnvResolver : IPathEnvResolver
 			pathExtEnv = ".COM;.EXE;.BAT;.CMD";
 		}
 
-		var extensions = pathExtEnv
+		var normalizedExtensions = pathExtEnv
 			.Split(';', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)
 			.Select(ext => ext.StartsWith('.') ? ext : '.' + ext)
 			.Select(ext => ext.ToLower())
 			.Distinct(StringComparer.OrdinalIgnoreCase)
-			.ToArray();
+			.ToHashSet();
 
-		if (Path.HasExtension(file))
-		{
-			var fileExtension = Path.GetExtension(file);
-			if (!File.Exists(file) || !extensions.Contains(fileExtension, StringComparer.OrdinalIgnoreCase))
-			{
-				return null;
-			}
-
-			return file;
-		}
-
-		return extensions
-			.Select(ext => file + ext)
-			.FirstOrDefault(File.Exists);
+		return normalizedExtensions;
 	}
+
 	private static IEnumerable<string> EnumeratePathEnv()
 	{
 		var pathEnv = Environment.GetEnvironmentVariable("PATH", EnvironmentVariableTarget.Process);
@@ -87,6 +56,34 @@ public class PathEnvResolver : IPathEnvResolver
 				}
 
 				yield return pathDir;
+			}
+		}
+	}
+
+	private static IEnumerable<string> EnumerateAllExecutables()
+	{
+		var pathEnumerable = EnumeratePathEnv();
+		var extensions = GetWindowsExtensions();
+		foreach (var dir in pathEnumerable)
+		{
+			foreach (var file in Directory.EnumerateFiles(dir))
+			{
+				if (OperatingSystem.IsWindows())
+				{
+					var fileExt = Path.GetExtension(file);
+					if (extensions.Contains(fileExt))
+					{
+						yield return file;
+					}
+				}
+				else
+				{
+					var fileMode = File.GetUnixFileMode(file);
+					if ((fileMode & (UnixFileMode.OtherExecute | UnixFileMode.GroupExecute | UnixFileMode.UserExecute)) != 0)
+					{
+						yield return file;
+					}
+				}
 			}
 		}
 	}

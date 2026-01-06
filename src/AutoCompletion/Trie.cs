@@ -39,7 +39,7 @@ public class Trie
 
 		while (node.TerminalString is null)
 		{
-			if (node.Next.Count != 1)
+			if (node.Next.Count == 0)
 			{
 				result = string.Empty;
 				return false;

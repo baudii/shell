@@ -33,7 +33,8 @@ public class Shell
 
 	public void Run()
 	{
-		string[] commands = [.. _commandFactory.Keys];
+		var allExecutables = _pathEnvResolver.GetAllExecutables();
+		string[] commands = [.. _commandFactory.Keys, .. allExecutables];
 		ReadLine.AutoCompletionHandler = new AutoCompletionHandler(commands);
 		ReadLine.HistoryEnabled = true;
 
