@@ -13,27 +13,25 @@ public class AutoCompletionHandler : IAutoCompleteHandler
 		}
 	}
 
-	public char[] Separators { get; set; } = [.."abcdefghijklmnopqrstuvwxyz"];
+	public char[] Separators { get; set; } = [.."abcdefghijklmnopqrstuvwxyz1234567890-=[]{};'\".?<>\\:!@#$%^&*()_+"];
 
 	public string[] GetSuggestions(string text, int index)
 	{
-		if (_trie.TryFind(text, out var complete))
+		if (_trie.TryAutoComplete(text, out var complete))
 		{
-			return [string.Concat(complete.AsSpan(text.Length), " ")];
+			_tabFlag = false;
+			return [complete[text.Length..]];
 		}
 
 		if (!_tabFlag)
 		{
 			Console.Write("\x07");
 		}
-		else
+		else if(_trie.TryFindAllAutoCompletions(text, out var allCompletes))
 		{
-			if (_trie.TryFindAll(text, out var allCompletes))
-			{
-				Console.WriteLine();
-				Console.WriteLine(string.Join("  ", allCompletes.OrderBy(x => x)));
-				Console.Write($"$ {text}");
-			}
+			Console.WriteLine();
+			Console.WriteLine(string.Join("  ", allCompletes.OrderBy(x => x)));
+			Console.Write($"$ {text}");
 		}
 
 		_tabFlag = !_tabFlag;

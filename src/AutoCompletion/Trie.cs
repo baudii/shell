@@ -9,7 +9,7 @@ public class Trie
 		var node = _root;
 		for (int i = 0; i < word.Length; i++)
 		{
-			var ch = char.ToLowerInvariant(word[i]);
+			var ch = word[i];
 			if (!node.Next.TryGetValue(ch, out var next))
 			{
 				next = new TrieNode();
@@ -22,19 +22,13 @@ public class Trie
 		node.TerminalString = word;
 	}
 
-	public bool TryFind(string word, out string result)
+	public bool TryAutoComplete(string prefix, out string result)
 	{
-		var node = _root;
-		for (int i = 0; i < word.Length; i++)
+		var node = TraverseUpToPrefix(prefix);
+		if (node is null)
 		{
-			var ch = char.ToLowerInvariant(word[i]);
-			if (!node.Next.TryGetValue(ch, out var next))
-			{
-				result = string.Empty;
-				return false;
-			}
-
-			node = next;
+			result = string.Empty;
+			return false;
 		}
 
 		while (node.TerminalString is null)
@@ -50,26 +44,42 @@ public class Trie
 		}
 
 		result = node.TerminalString;
+		if (node.Next.Count == 0)
+		{
+			result += " ";
+		}
+
 		return true;
 	}
 
-	public bool TryFindAll(string word, out List<string> result)
+	public bool TryFindAllAutoCompletions(string word, out List<string> result)
+	{
+		var node = TraverseUpToPrefix(word);
+		if (node is null)
+		{
+			result = [];
+			return false;
+		}
+
+		result = GetAllStartingFromNode(node);
+		return true;
+	}
+
+	private TrieNode? TraverseUpToPrefix(string prefix)
 	{
 		var node = _root;
-		for (int i = 0; i < word.Length; i++)
+		for (int i = 0; i < prefix.Length; i++)
 		{
-			var ch = char.ToLowerInvariant(word[i]);
+			var ch = prefix[i];
 			if (!node.Next.TryGetValue(ch, out var next))
 			{
-				result = [];
-				return false;
+				return null;
 			}
 
 			node = next;
 		}
 
-		result = GetAllStartingFromNode(node);
-		return true;
+		return node;
 	}
 
 	private static List<string> GetAllStartingFromNode(TrieNode node)
