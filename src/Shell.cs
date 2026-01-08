@@ -49,7 +49,18 @@ public class Shell
 				continue;
 			}
 
-			var commandDatas = ParseInput(input, () => ReadLine.Read(prompt: "> "));
+			List<CommandData> commandDatas;
+			try
+			{
+				commandDatas = ParseInput(input, () => ReadLine.Read(prompt: "> "));
+			}
+			catch (Exception ex)
+			{
+				var bashOutput = _outputWriterFactory.Invoke();
+				bashOutput.WriteLine($"-bash: {ex.Message}", OutputType.Error);
+				continue;
+			}
+
 			foreach (var commandData in commandDatas)
 			{
 				using var command = GetShellCommand(commandData);
@@ -101,7 +112,7 @@ public class Shell
 				commandWords.AddRange(nextCommandWords);
 			}
 
-			HandleSpecialCommand(commandWords, end, outputWriter, ref pipeWriter);
+			HandleSpecialCommand(commandWords, outputWriter, ref end, ref pipeWriter);
 			start = end + 1;
 			end = GetCommandEnd(commandWords, start);
 		}
@@ -109,14 +120,14 @@ public class Shell
 		return result;
 	}
 
-	private static void HandleSpecialCommand(List<string> commandWords, int end, IRedirectableOutputWriter outputWriter, ref StringWriter? pipeWriter)
+	private static void HandleSpecialCommand(List<string> commandWords, IRedirectableOutputWriter outputWriter, ref int end, ref StringWriter? pipeWriter)
 	{
 		var specialCommand = commandWords[end];
 		if (specialCommand is ">" or "1>" or ">>" or "1>>" or "2>" or "2>>")
 		{
 			var redirectType = specialCommand.EndsWith(">>", StringComparison.Ordinal) ? RedirectType.Append : RedirectType.Overwrite;
 			var outputType = specialCommand.StartsWith('2') ? OutputType.Error : OutputType.Output;
-			var destination = commandWords[end + 1];
+			var destination = commandWords[++end];
 			outputWriter.RedirectToFile(destination, outputType, redirectType);
 		}
 		else if (specialCommand is "|")
