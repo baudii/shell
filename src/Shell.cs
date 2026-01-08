@@ -13,6 +13,8 @@ public class Shell
 	private readonly IWorkingDirectoryController _workingDirectoryController;
 	private readonly Func<IRedirectableOutputWriter> _outputWriterFactory;
 
+	private static HashSet<string> _specialCommands = [">", "1>", ">>", "1>>", "2>", "2>>", "|"];
+
 	public Shell(
 		IPathEnvResolver pathEnvResolver,
 		IWorkingDirectoryController workingDirectoryController,
@@ -47,11 +49,14 @@ public class Shell
 				continue;
 			}
 
-			var commandData = ParseCommand(input);
-			using var command = GetShellCommand(commandData);
-			if (!command.Execute())
+			var commandDatas = ParseInput(input, () => ReadLine.Read(prompt: "> "));
+			foreach (var commandData in commandDatas)
 			{
-				break;
+				using var command = GetShellCommand(commandData);
+				if (!command.Execute())
+				{
+					return;
+				}
 			}
 		}
 	}
@@ -61,29 +66,84 @@ public class Shell
 		return _commandFactory.ContainsKey(command);
 	}
 
-	private CommandData ParseCommand(string input)
+	private List<CommandData> ParseInput(string input, Func<string?> inputGetter)
 	{
+		var result = new List<CommandData>();
 		var commandWords = InputParser.ParseRawInput(input);
-		var outputWriter = _outputWriterFactory.Invoke();
-		int i = 0;
-		for (; i < commandWords.Length; i++)
+		var start = 0;
+		var end = GetCommandEnd(commandWords, start);
+		StringWriter? pipeWriter = null;
+
+		while (start < end)
+		{
+			var command = commandWords[start];
+			var args = commandWords[(start + 1)..end].ToArray();
+			var outputWriter = _outputWriterFactory.Invoke();
+			var commandData = new CommandData(command, args, outputWriter, pipeWriter);
+			pipeWriter = null;
+
+			result.Add(commandData);
+
+			if (end == commandWords.Count)
+			{
+				break;
+			}
+
+			if (end + 1 >= commandWords.Count)
+			{
+				do
+				{
+					input = inputGetter()!;
+				}
+				while (string.IsNullOrWhiteSpace(input));
+
+				var nextCommandWords = InputParser.ParseRawInput(input);
+				commandWords.AddRange(nextCommandWords);
+			}
+
+			HandleSpecialCommand(commandWords, end, outputWriter, ref pipeWriter);
+			start = end + 1;
+			end = GetCommandEnd(commandWords, start);
+		}
+
+		return result;
+	}
+
+	private static void HandleSpecialCommand(List<string> commandWords, int end, IRedirectableOutputWriter outputWriter, ref StringWriter? pipeWriter)
+	{
+		var specialCommand = commandWords[end];
+		if (specialCommand is ">" or "1>" or ">>" or "1>>" or "2>" or "2>>")
+		{
+			var redirectType = specialCommand.EndsWith(">>", StringComparison.Ordinal) ? RedirectType.Append : RedirectType.Overwrite;
+			var outputType = specialCommand.StartsWith('2') ? OutputType.Error : OutputType.Output;
+			var destination = commandWords[end + 1];
+			outputWriter.RedirectToFile(destination, outputType, redirectType);
+		}
+		else if (specialCommand is "|")
+		{
+			pipeWriter = new StringWriter();
+			outputWriter.RedirectToWriter(pipeWriter);
+		}
+		else
+		{
+			throw new ArgumentException($"Special command {specialCommand} is not supported");
+		}
+	}
+
+	private static int GetCommandEnd(List<string> commandWords, int start)
+	{
+		int end = commandWords.Count;
+		for (int i = start; i < commandWords.Count; i++)
 		{
 			var word = commandWords[i];
-			if (word is ">" or "1>" or ">>" or "1>>" or "2>" or "2>>")
+			if (_specialCommands.Contains(word))
 			{
-				if (i + 1 < commandWords.Length)
-				{
-					var redirectType = word.EndsWith(">>", StringComparison.Ordinal) ? RedirectType.Append : RedirectType.Overwrite;
-					var outputType = word.StartsWith('2') ? OutputType.Error : OutputType.Output;
-					var destination = commandWords[i + 1];
-					outputWriter.RedirectToFile(destination, outputType, redirectType);
-				}
-
+				end = i;
 				break;
 			}
 		}
 
-		return new CommandData(commandWords[0], commandWords[1..i], outputWriter);
+		return end;
 	}
 
 	private ShellCommand GetShellCommand(CommandData commandData)
@@ -96,7 +156,7 @@ public class Shell
 		var executablePath = _pathEnvResolver.ResolveCommand(commandData.Command);
 		if (!string.IsNullOrWhiteSpace(executablePath))
 		{
-			return new PathBinaryCommand(commandData.Writer, _workingDirectoryController, commandData.Command, executablePath, commandData.Args);
+			return new PathBinaryCommand(commandData.Writer, _workingDirectoryController, commandData, executablePath);
 		}
 
 		return new CommandNotFound(commandData.Writer, commandData.Command, commandData.Args);

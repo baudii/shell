@@ -6,10 +6,9 @@ namespace codecraftersshell.src.Commands;
 public class PathBinaryCommand(
 	IOutputWriter outputWriter,
 	IWorkingDirectoryController workingDirectoryController,
-	string command,
-	string executablePath,
-	string[] args)
-: ShellCommand(outputWriter, command, args)
+	CommandData commandData,
+	string executablePath)
+: ShellCommand(outputWriter, commandData.Command, commandData.Args)
 {
 	public string ExecutablePath => executablePath;
 	protected override bool ExecuteCommand()
@@ -21,17 +20,29 @@ public class PathBinaryCommand(
 			process.StartInfo.ArgumentList.Add(arg);
 		}
 
+		process.StartInfo.UseShellExecute = false;
 		process.StartInfo.WorkingDirectory = workingDirectoryController.Get();
 		process.StartInfo.RedirectStandardOutput = true;
 		process.StartInfo.RedirectStandardError = true;
+		process.StartInfo.RedirectStandardInput = true;
 
 		process.OutputDataReceived += OutputDataReceivedHandler;
 		process.ErrorDataReceived += ErrorDataReceivedHandler;
+
 		process.Start();
+
+		if (commandData.StdinWriter != null)
+		{
+			var input = commandData.StdinWriter.ToString();
+			using var stdin = process.StandardInput;
+			stdin.Write(input);
+		}
+
 		process.BeginOutputReadLine();
 		process.BeginErrorReadLine();
 		process.WaitForExit();
 
+		commandData.StdinWriter?.Dispose();
 		return true;
 	}
 

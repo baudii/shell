@@ -2,7 +2,7 @@
 
 public static class InputParser
 {
-	public static string[] ParseRawInput(string input)
+	public static List<string> ParseRawInput(string input)
 	{
 		var cur = new List<char>();
 		var res = new List<string>();
@@ -24,7 +24,7 @@ public static class InputParser
 			res.Add(new string([.. cur]));
 		}
 
-		return [..res];
+		return res;
 	}
 
 	private static void Flush(List<char> cur, List<string> res)

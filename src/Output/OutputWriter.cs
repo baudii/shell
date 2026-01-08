@@ -44,6 +44,18 @@ public sealed class OutputWriter(TextWriter outputWriter, TextWriter errorWriter
 		}
 	}
 
+	public void RedirectToWriter(TextWriter writer, OutputType outputType = OutputType.Output)
+	{
+		if (outputType is OutputType.Error)
+		{
+			_errorWriter = writer;
+		}
+		else
+		{
+			_outputWriter = writer;
+		}
+	}
+
 	public void Dispose()
 	{
 		_outputStream?.Dispose();
