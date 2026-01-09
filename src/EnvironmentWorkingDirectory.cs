@@ -1,6 +1,6 @@
 ﻿namespace codecraftersshell.src;
 
-public class EnvironmentWorkingDirectory : IWorkingDirectoryController
+public class EnvironmentWorkingDirectory : IWDController
 {
 	public string Get()
 	{

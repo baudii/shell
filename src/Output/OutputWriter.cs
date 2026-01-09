@@ -7,6 +7,7 @@ public sealed class OutputWriter(TextWriter outputWriter, TextWriter errorWriter
 
 	private Stream? _outputStream;
 	private Stream? _errorStream;
+	public bool IsFinished { get; set; }
 
 	public void WriteLine(string msg, OutputType outputType = OutputType.Output)
 	{

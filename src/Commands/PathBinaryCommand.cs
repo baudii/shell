@@ -3,47 +3,63 @@ using System.Diagnostics;
 
 namespace codecraftersshell.src.Commands;
 
-public class PathBinaryCommand(
-	IOutputWriter outputWriter,
-	IWorkingDirectoryController workingDirectoryController,
-	CommandData commandData,
-	string executablePath)
-: ShellCommand(outputWriter, commandData.Command, commandData.Args)
+public sealed class PathBinaryCommand : ShellCommand, IDisposable
 {
-	public string ExecutablePath => executablePath;
+	private readonly Process _process;
+	private readonly IWDController _wdController;
+	private readonly CommandData _commandData;
+
+	public PathBinaryCommand(
+		CommandData commandData,
+		IWDController wdController,
+		string executablePath) : base(commandData)
+	{
+		_commandData = commandData;
+		ExecutablePath = executablePath;
+		_wdController = wdController;
+		_process = new Process();
+		InitProcess();
+	}
+
+	public string ExecutablePath { get; }
+
 	protected override bool ExecuteCommand()
 	{
-		var process = new Process();
-		process.StartInfo.FileName = Command;
-		foreach (var arg in Args)
+		_process.Start();
+
+		if (_commandData.StdinWriter != null)
 		{
-			process.StartInfo.ArgumentList.Add(arg);
-		}
-
-		process.StartInfo.UseShellExecute = false;
-		process.StartInfo.WorkingDirectory = workingDirectoryController.Get();
-		process.StartInfo.RedirectStandardOutput = true;
-		process.StartInfo.RedirectStandardError = true;
-		process.StartInfo.RedirectStandardInput = true;
-
-		process.OutputDataReceived += OutputDataReceivedHandler;
-		process.ErrorDataReceived += ErrorDataReceivedHandler;
-
-		process.Start();
-
-		if (commandData.StdinWriter != null)
-		{
-			var input = commandData.StdinWriter.ToString();
-			using var stdin = process.StandardInput;
+			var input = _commandData.StdinWriter.
+			using var stdin = _process.StandardInput;
 			stdin.Write(input);
+			stdin.Close();
 		}
 
-		process.BeginOutputReadLine();
-		process.BeginErrorReadLine();
-		process.WaitForExit();
+		_process.BeginOutputReadLine();
+		_process.BeginErrorReadLine();
+		_process.WaitForExit();
 
-		commandData.StdinWriter?.Dispose();
+		CommandData.Writer.IsFinished = true;
 		return true;
+	}
+
+	private void InitProcess()
+	{
+		_process.StartInfo.FileName = CommandData.Command;
+		foreach (var arg in CommandData.Args)
+		{
+			_process.StartInfo.ArgumentList.Add(arg);
+		}
+
+		_process.StartInfo.UseShellExecute = false;
+		_process.StartInfo.WorkingDirectory = _wdController.Get();
+
+		_process.StartInfo.RedirectStandardOutput = true;
+		_process.StartInfo.RedirectStandardError = true;
+		_process.StartInfo.RedirectStandardInput = true;
+
+		_process.OutputDataReceived += OutputDataReceivedHandler;
+		_process.ErrorDataReceived += ErrorDataReceivedHandler;
 	}
 
 	private void OutputDataReceivedHandler(object sender, DataReceivedEventArgs e)
@@ -53,7 +69,7 @@ public class PathBinaryCommand(
 			return;
 		}
 
-		OutputWriter.WriteLine(e.Data);
+		CommandData.Writer.WriteLine(e.Data);
 	}
 
 	private void ErrorDataReceivedHandler(object sender, DataReceivedEventArgs e)
@@ -63,6 +79,11 @@ public class PathBinaryCommand(
 			return;
 		}
 
-		OutputWriter.WriteLine(e.Data, OutputType.Error);
+		CommandData.Writer.WriteLine(e.Data, OutputType.Error);
+	}
+
+	public void Dispose()
+	{
+		_process.Dispose();
 	}
 }

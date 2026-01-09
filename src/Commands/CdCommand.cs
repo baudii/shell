@@ -3,14 +3,13 @@
 namespace codecraftersshell.src.Commands;
 
 public class CdCommand(
-	IOutputWriter outputWriter,
-	IWorkingDirectoryController workingDirectoryController,
-	string[] args)
-: ShellCommand(outputWriter, "cd", args)
+	CommandData commandData,
+	IWDController workingDirectoryController)
+: ShellCommand(commandData)
 {
 	protected override bool ExecuteCommand()
 	{
-		var path = Args.FirstOrDefault();
+		var path = CommandData.Args.FirstOrDefault();
 		if (path == "~")
 		{
 			var home = Environment.GetEnvironmentVariable("HOME");
@@ -26,7 +25,7 @@ public class CdCommand(
 		}
 		else if (!Path.Exists(path))
 		{
-			OutputWriter.WriteLine($"cd: {path}: No such file or directory", OutputType.Error);
+			CommandData.Writer.WriteLine($"cd: {path}: No such file or directory", OutputType.Error);
 		}
 		else if (Directory.Exists(path))
 		{

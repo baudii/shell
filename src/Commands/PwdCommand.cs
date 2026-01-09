@@ -2,15 +2,12 @@
 
 namespace codecraftersshell.src.Commands;
 
-public class PwdCommand(
-	IOutputWriter outputWriter,
-	IWorkingDirectoryController workingDirectoryController,
-	string[] args)
-: ShellCommand(outputWriter, "pwd", args)
+public class PwdCommand(CommandData commandData, IWDController wdController)
+: ShellCommand(commandData)
 {
 	protected override bool ExecuteCommand()
 	{
-		OutputWriter.WriteLine(workingDirectoryController.Get());
+		CommandData.Writer.WriteLine(wdController.Get());
 		return true;
 	}
 }

@@ -2,8 +2,7 @@
 
 namespace codecraftersshell.src.Commands;
 
-public class ExitCommand(
-	IOutputWriter outputWriter, string[] args) : ShellCommand(outputWriter, "exit", args)
+public class ExitCommand(CommandData commandData) : ShellCommand(commandData)
 {
 	protected override bool ExecuteCommand()
 	{

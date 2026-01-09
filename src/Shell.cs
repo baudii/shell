@@ -7,29 +7,29 @@ namespace codecraftersshell.src;
 
 public class Shell
 {
-	private readonly Dictionary<string, Func<IOutputWriter, string[], ShellCommand>> _commandFactory;
+	private readonly Dictionary<string, Func<CommandData, ShellCommand>> _commandFactory;
 
 	private readonly IPathEnvResolver _pathEnvResolver;
-	private readonly IWorkingDirectoryController _workingDirectoryController;
+	private readonly IWDController _wdController;
 	private readonly Func<IRedirectableOutputWriter> _outputWriterFactory;
 
 	private static HashSet<string> _specialCommands = [">", "1>", ">>", "1>>", "2>", "2>>", "|"];
 
 	public Shell(
 		IPathEnvResolver pathEnvResolver,
-		IWorkingDirectoryController workingDirectoryController,
+		IWDController workingDirectoryController,
 		Func<IRedirectableOutputWriter> outputWriterFactory)
 	{
 		_outputWriterFactory = outputWriterFactory;
 		_pathEnvResolver = pathEnvResolver;
-		_workingDirectoryController = workingDirectoryController;
+		_wdController = workingDirectoryController;
 		_commandFactory = new()
 		{
-			{ "echo", (outputWriter, args) => new EchoCommand(outputWriter, args) },
-			{ "type", (outputWriter, args) => new TypeCommand(outputWriter, this, pathEnvResolver, args) },
-			{ "exit", (outputWriter, args) => new ExitCommand(outputWriter, args) },
-			{ "pwd",  (outputWriter, args) => new PwdCommand(outputWriter, _workingDirectoryController, args) },
-			{ "cd",   (outputWriter, args) => new CdCommand(outputWriter, _workingDirectoryController, args) },
+			{ "echo", (commandData) => new EchoCommand(commandData) },
+			{ "type", (commandData) => new TypeCommand(commandData, this, _pathEnvResolver) },
+			{ "exit", (commandData) => new ExitCommand(commandData) },
+			{ "pwd",  (commandData) => new PwdCommand(commandData, _wdController) },
+			{ "cd",   (commandData) => new CdCommand(commandData, _wdController) },
 		};
 	}
 
@@ -61,13 +61,20 @@ public class Shell
 				continue;
 			}
 
-			foreach (var commandData in commandDatas)
+			bool exit = false;
+			Parallel.ForEach(commandDatas, (commandData, state) => 
 			{
-				using var command = GetShellCommand(commandData);
+				var command = GetShellCommand(commandData);
 				if (!command.Execute())
 				{
-					return;
+					exit = true;
 				}
+			});
+
+			commandDatas.ForEach(x => x.Dispose());
+			if (exit)
+			{
+				break;
 			}
 		}
 	}
@@ -77,7 +84,7 @@ public class Shell
 		return _commandFactory.ContainsKey(command);
 	}
 
-	private List<CommandData> ParseInput(string input, Func<string?> inputGetter)
+	public List<CommandData> ParseInput(string input, Func<string?> inputGetter)
 	{
 		var result = new List<CommandData>();
 		var commandWords = InputParser.ParseRawInput(input);
@@ -89,8 +96,7 @@ public class Shell
 		{
 			var command = commandWords[start];
 			var args = commandWords[(start + 1)..end].ToArray();
-			var outputWriter = _outputWriterFactory.Invoke();
-			var commandData = new CommandData(command, args, outputWriter, pipeWriter);
+			var commandData = new CommandData(command, args, _outputWriterFactory, pipeWriter);
 			pipeWriter = null;
 
 			result.Add(commandData);
@@ -112,15 +118,20 @@ public class Shell
 				commandWords.AddRange(nextCommandWords);
 			}
 
-			HandleSpecialCommand(commandWords, outputWriter, ref end, ref pipeWriter);
+			HandleSpecialCommand(commandWords, commandData, ref end, ref pipeWriter);
 			start = end + 1;
 			end = GetCommandEnd(commandWords, start);
+		}
+
+		if (end < commandWords.Count)
+		{
+			throw new InvalidOperationException($"{commandWords[end]}: not found");
 		}
 
 		return result;
 	}
 
-	private static void HandleSpecialCommand(List<string> commandWords, IRedirectableOutputWriter outputWriter, ref int end, ref StringWriter? pipeWriter)
+	private static void HandleSpecialCommand(List<string> commandWords, CommandData commandData, ref int end, ref StringWriter? pipeWriter)
 	{
 		var specialCommand = commandWords[end];
 		if (specialCommand is ">" or "1>" or ">>" or "1>>" or "2>" or "2>>")
@@ -128,12 +139,12 @@ public class Shell
 			var redirectType = specialCommand.EndsWith(">>", StringComparison.Ordinal) ? RedirectType.Append : RedirectType.Overwrite;
 			var outputType = specialCommand.StartsWith('2') ? OutputType.Error : OutputType.Output;
 			var destination = commandWords[++end];
-			outputWriter.RedirectToFile(destination, outputType, redirectType);
+			commandData.Writer.RedirectToFile(destination, outputType, redirectType);
 		}
 		else if (specialCommand is "|")
 		{
 			pipeWriter = new StringWriter();
-			outputWriter.RedirectToWriter(pipeWriter);
+			commandData.Writer.RedirectToWriter(pipeWriter);
 		}
 		else
 		{
@@ -161,15 +172,15 @@ public class Shell
 	{
 		if (_commandFactory.TryGetValue(commandData.Command, out var shellCommandFactory))
 		{
-			return shellCommandFactory.Invoke(commandData.Writer, commandData.Args);
+			return shellCommandFactory.Invoke(commandData);
 		}
 
 		var executablePath = _pathEnvResolver.ResolveCommand(commandData.Command);
 		if (!string.IsNullOrWhiteSpace(executablePath))
 		{
-			return new PathBinaryCommand(commandData.Writer, _workingDirectoryController, commandData, executablePath);
+			return new PathBinaryCommand(commandData, _wdController, executablePath);
 		}
 
-		return new CommandNotFound(commandData.Writer, commandData.Command, commandData.Args);
+		return new CommandNotFound(commandData);
 	}
 }

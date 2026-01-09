@@ -1,6 +1,6 @@
 ﻿namespace codecraftersshell.src;
 
-public interface IWorkingDirectoryController
+public interface IWDController
 {
 	string Get();
 	void Set(string path);

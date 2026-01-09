@@ -2,11 +2,11 @@
 
 namespace codecraftersshell.src.Commands;
 
-public class EchoCommand(IOutputWriter outputWriter, string[] args) : ShellCommand(outputWriter, "echo", args)
+public class EchoCommand(CommandData commandData) : ShellCommand(commandData)
 {
 	protected override bool ExecuteCommand()
 	{
-		OutputWriter.WriteLine(string.Join(' ', Args));
+		CommandData.Writer.WriteLine(string.Join(' ', CommandData.Args));
 		return true;
 	}
 }

@@ -3,30 +3,29 @@
 namespace codecraftersshell.src.Commands;
 
 public class TypeCommand(
-	IOutputWriter outputWriter,
+	CommandData commandData,
 	Shell shell,
-	IPathEnvResolver pathEnvResolver,
-	string[] args)
-: ShellCommand(outputWriter, "type", args)
+	IPathEnvResolver pathEnvResolver)
+: ShellCommand(commandData)
 {
 	protected override bool ExecuteCommand()
 	{
-		foreach (var command in Args)
+		foreach (var command in CommandData.Args)
 		{
 			if (shell.IsCommandBuiltIn(command))
 			{
-				OutputWriter.WriteLine($"{command} is a shell builtin");
+				CommandData.Writer.WriteLine($"{command} is a shell builtin");
 			}
 			else
 			{
 				var commandFile = pathEnvResolver.ResolveCommand(command);
 				if (!string.IsNullOrEmpty(commandFile))
 				{
-					OutputWriter.WriteLine($"{command} is {commandFile}");
+					CommandData.Writer.WriteLine($"{command} is {commandFile}");
 				}
 				else
 				{
-					OutputWriter.WriteLine($"{command}: not found", OutputType.Error);
+					CommandData.Writer.WriteLine($"{command}: not found", OutputType.Error);
 				}
 			}
 		}
