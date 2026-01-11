@@ -47,22 +47,10 @@ public class Shell
 		List<Task> tasks = [];
 		while (true)
 		{
-			// Console.Write(Environment.CurrentDirectory
 			var input = ReadLine.Read(prompt: "$ ");
-			if (string.IsNullOrWhiteSpace(input))
+			var commandDatas = GetCommands(input);
+			if (commandDatas.Count == 0)
 			{
-				continue;
-			}
-
-			List<CommandData> commandDatas;
-			try
-			{
-				commandDatas = ParseInput(input, () => ReadLine.Read(prompt: "> "));
-			}
-			catch (Exception ex)
-			{
-				var bashOutput = _outputWriterFactory.Invoke();
-				bashOutput.WriteLine($"-bash: {ex.Message}", OutputType.Error);
 				continue;
 			}
 
@@ -71,10 +59,18 @@ public class Shell
 			{
 				tasks.Add(Task.Run(() =>
 				{
-					var command = GetShellCommand(commandData);
-					if (!command.Execute())
+					try
 					{
-						exit = true;
+						var command = GetShellCommand(commandData);
+						if (!command.Execute())
+						{
+							exit = true;
+						}
+					}
+					catch (Exception ex)
+					{
+						var bashOutput = _outputWriterFactory.Invoke();
+						bashOutput.WriteLine($"-bash: runtime: {ex.Message}", OutputType.Error);
 					}
 				}));
 			}
@@ -94,7 +90,7 @@ public class Shell
 		return _commandFactory.ContainsKey(command);
 	}
 
-	public List<CommandData> ParseInput(string input, Func<string?> inputGetter)
+	public List<CommandData> ParseInput(string input, Func<string?> inputReader)
 	{
 		var result = new List<CommandData>();
 		var commandWords = InputParser.ParseRawInput(input);
@@ -120,7 +116,7 @@ public class Shell
 			{
 				do
 				{
-					input = inputGetter()!;
+					input = inputReader()!;
 				}
 				while (string.IsNullOrWhiteSpace(input));
 
@@ -139,6 +135,28 @@ public class Shell
 		}
 
 		return result;
+	}
+
+	private List<CommandData> GetCommands(string? input)
+	{
+		List<CommandData> commandDatas = [];
+		// Console.Write(Environment.CurrentDirectory
+		if (string.IsNullOrWhiteSpace(input))
+		{
+			return commandDatas;
+		}
+
+		try
+		{
+			commandDatas = ParseInput(input, () => ReadLine.Read(prompt: "> "));
+		}
+		catch (Exception ex)
+		{
+			var bashOutput = _outputWriterFactory.Invoke();
+			bashOutput.WriteLine($"-bash: {ex.Message}", OutputType.Error);
+		}
+
+		return commandDatas;
 	}
 
 	private static void HandleSpecialCommand(List<string> commandWords, CommandData commandData, ref int end, ref Pipe? pipe)

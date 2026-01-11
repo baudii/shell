@@ -4,13 +4,17 @@ public class HistoryCommand(CommandData commandData, List<string> history) : She
 {
 	protected override bool ExecuteCommand()
 	{
-		int limit = -1;
-		if (CommandData.Args.Length > 0)
+		int limit;
+		if (CommandData.Args.Length == 0)
 		{
-			limit = int.Parse(CommandData.Args[0]);
+			limit = history.Count;
+		}
+		else if (CommandData.Args.Length > 1 || !int.TryParse(CommandData.Args[0], out limit) || limit < 0 || limit > history.Count)
+		{
+			throw new ArgumentException($"Invalid arguments: [{string.Join(", ", CommandData.Args)}]");
 		}
 
-		int start = limit > 0 ? history.Count - limit : 0;
+		int start = history.Count - limit;
 		for (int i = start; i < history.Count; i++)
 		{
 			var command = history[i];
