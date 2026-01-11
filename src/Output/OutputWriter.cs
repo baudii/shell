@@ -1,7 +1,5 @@
 ﻿
 
-using System.IO;
-
 namespace codecraftersshell.src.Output;
 
 public sealed class OutputWriter(TextWriter outputWriter, TextWriter errorWriter)
@@ -25,6 +23,11 @@ public sealed class OutputWriter(TextWriter outputWriter, TextWriter errorWriter
 		writer.Flush();
 	}
 
+	public TextWriter GetWriter(OutputType outputType)
+	{
+		return outputType == OutputType.Output ? _outputWriter : _errorWriter;
+	}
+
 	public void RedirectToFile(string file, OutputType outputType = OutputType.Output, RedirectType redirectType = RedirectType.Overwrite)
 	{
 		Stream? stream;
@@ -37,7 +40,7 @@ public sealed class OutputWriter(TextWriter outputWriter, TextWriter errorWriter
 			stream = File.Open(file, FileMode.Create, FileAccess.Write);
 		}
 
-		RedirectToStream(stream);
+		RedirectToStream(stream, outputType);
 	}
 
 	public void RedirectToStream(Stream stream, OutputType outputType = OutputType.Output)

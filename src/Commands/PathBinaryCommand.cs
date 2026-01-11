@@ -41,12 +41,14 @@ public sealed class PathBinaryCommand : ShellCommand, IDisposable
 				_process.StandardInput.Dispose();
 			});
 		}
-		
-		_process.BeginOutputReadLine();
-		_process.BeginErrorReadLine();
+
+		var outTask = PumpTextAsync(_process.StandardOutput.BaseStream, CommandData.Writer.GetWriter(OutputType.Output), cts.Token);
+		var errTask = PumpTextAsync(_process.StandardError.BaseStream, CommandData.Writer.GetWriter(OutputType.Error), cts.Token);
 
 		_process.WaitForExit();
+		Task.WhenAll(outTask, errTask).Wait();
 
+		cts.Cancel();
 		cts.Dispose();
 
 		return true;
@@ -66,29 +68,22 @@ public sealed class PathBinaryCommand : ShellCommand, IDisposable
 		_process.StartInfo.RedirectStandardOutput = true;
 		_process.StartInfo.RedirectStandardError = true;
 		_process.StartInfo.RedirectStandardInput = true;
-
-		_process.OutputDataReceived += OutputDataReceivedHandler;
-		_process.ErrorDataReceived += ErrorDataReceivedHandler;
 	}
 
-	private void OutputDataReceivedHandler(object sender, DataReceivedEventArgs e)
+	static async Task PumpTextAsync(Stream src, TextWriter dst, CancellationToken ct)
 	{
-		if (e.Data is null)
+		using var reader = new StreamReader(src);
+		while (!reader.EndOfStream && !ct.IsCancellationRequested)
 		{
-			return;
+			var line = await reader.ReadLineAsync(ct);
+			if (line is null)
+			{
+				break;
+			}
+
+			await dst.WriteLineAsync(line);
+			await dst.FlushAsync(ct);
 		}
-
-		CommandData.Writer.WriteLine(e.Data);
-	}
-
-	private void ErrorDataReceivedHandler(object sender, DataReceivedEventArgs e)
-	{
-		if (e.Data is null)
-		{
-			return;
-		}
-
-		CommandData.Writer.WriteLine(e.Data, OutputType.Error);
 	}
 
 	public void Dispose()
