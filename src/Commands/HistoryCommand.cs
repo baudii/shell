@@ -2,19 +2,51 @@
 
 public class HistoryCommand(CommandData commandData, List<string> history) : ShellCommand(commandData)
 {
+	enum ArgsToHandle
+	{
+		Limit = 1,
+		Read = 2,
+	}
+
 	protected override bool ExecuteCommand()
 	{
-		int limit;
-		if (CommandData.Args.Length == 0)
+		int flagsHandled = 0;
+		int argIndex = 0;
+		int limit = -1;
+		while (argIndex < CommandData.Args.Length)
 		{
-			limit = history.Count;
-		}
-		else if (CommandData.Args.Length > 1 || !int.TryParse(CommandData.Args[0], out limit) || limit < 0 || limit > history.Count)
-		{
-			throw new ArgumentException($"Invalid arguments: [{string.Join(", ", CommandData.Args)}]");
+			var arg = CommandData.Args[argIndex];
+			if (int.TryParse(arg, out var parsed))
+			{
+				SetFlag(arg, ArgsToHandle.Limit, ref flagsHandled);
+				if (parsed < 0 || parsed > history.Count)
+				{
+					throw new ArgumentException($"Invalid limit: {limit}");
+				}
+
+				limit = parsed;
+			}
+			else if (arg is "-r")
+			{
+				SetFlag(arg, ArgsToHandle.Read, ref flagsHandled);
+				var file = CommandData.Args[++argIndex];
+				if (!File.Exists(file))
+				{
+					throw new ArgumentException($"File not found: {file}");
+				}
+
+				var savedHistory = File.ReadAllLines(file);
+				history.AddRange(savedHistory);
+			}
+			else
+			{
+				throw new ArgumentException($"Not supported: {arg}");
+			}
+
+			argIndex++;
 		}
 
-		int start = history.Count - limit;
+		int start = limit < 0 ? 0 : history.Count - limit;
 		for (int i = start; i < history.Count; i++)
 		{
 			var command = history[i];
@@ -22,5 +54,15 @@ public class HistoryCommand(CommandData commandData, List<string> history) : She
 		}
 
 		return true;
+	}
+
+	private static void SetFlag(string arg, ArgsToHandle flag, ref int flagsHandled)
+	{
+		if ((flagsHandled & (int)flag) != 0)
+		{
+			throw new ArgumentException($"Invalid argument: {arg}");
+		}
+
+		flagsHandled |= (int)flag;
 	}
 }
