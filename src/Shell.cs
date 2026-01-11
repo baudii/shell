@@ -45,11 +45,11 @@ public class Shell
 		string[] commands = [.. _commandFactory.Keys, .. allExecutables];
 		ReadLine.ReadLine.Context.HistoryEnabled = true;
 		ReadLine.ReadLine.Context.AutoCompletionHandler = new AutoCompletionHandler(commands);
+		_history = ReadLine.ReadLine.Context.History;
 
 		List<Task> tasks = [];
 		while (true)
 		{
-			_history = ReadLine.ReadLine.Context.History;
 			var input = ReadLine.ReadLine.Read(prompt: "$ ");
 			var commandDatas = GetCommands(input);
 			if (commandDatas.Count == 0)
@@ -148,6 +148,8 @@ public class Shell
 		{
 			return commandDatas;
 		}
+
+		_history.Add(input);
 
 		try
 		{
