@@ -1,13 +1,17 @@
 ﻿using codecraftersshell.src.Output;
+using System.IO.Pipelines;
 
 namespace codecraftersshell.src;
 
-public record struct CommandData(string Command, string[] Args, Func<IRedirectableOutputWriter> WriterFactory, IRedirectableOutputWriter? StdinWriter) : IDisposable
+public sealed class CommandData(string command, string[] args, Func<IRedirectableOutputWriter> writerFactory, Pipe? pipe)
+	: IDisposable
 {
-	public readonly IRedirectableOutputWriter Writer { get; } = WriterFactory.Invoke();
-	public readonly void Dispose()
+	public string Command => command;
+	public string[] Args => args;
+	public Pipe? Pipe => pipe;
+	public IRedirectableOutputWriter Writer { get; } = writerFactory.Invoke();
+	public void Dispose()
 	{
-		StdinWriter?.Dispose();
 		(Writer as IDisposable)?.Dispose();
 	}
 }

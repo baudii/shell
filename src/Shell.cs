@@ -2,6 +2,9 @@
 using codecraftersshell.src.Commands;
 using codecraftersshell.src.InputParsers;
 using codecraftersshell.src.Output;
+using System.IO.Pipelines;
+using System.Runtime.InteropServices;
+using System.Threading.Tasks;
 
 namespace codecraftersshell.src;
 
@@ -13,7 +16,7 @@ public class Shell
 	private readonly IWDController _wdController;
 	private readonly Func<IRedirectableOutputWriter> _outputWriterFactory;
 
-	private static HashSet<string> _specialCommands = [">", "1>", ">>", "1>>", "2>", "2>>", "|"];
+	private readonly static HashSet<string> _specialCommands = [">", "1>", ">>", "1>>", "2>", "2>>", "|", "|&"];
 
 	public Shell(
 		IPathEnvResolver pathEnvResolver,
@@ -33,13 +36,14 @@ public class Shell
 		};
 	}
 
-	public void Run()
+	public async Task Run()
 	{
 		var allExecutables = _pathEnvResolver.GetAllExecutables();
 		string[] commands = [.. _commandFactory.Keys, .. allExecutables];
 		ReadLine.AutoCompletionHandler = new AutoCompletionHandler(commands);
 		ReadLine.HistoryEnabled = true;
 
+		List<Task> tasks = [];
 		while (true)
 		{
 			// Console.Write(Environment.CurrentDirectory
@@ -62,15 +66,20 @@ public class Shell
 			}
 
 			bool exit = false;
-			Parallel.ForEach(commandDatas, (commandData, state) => 
+			foreach (var commandData in commandDatas)
 			{
-				var command = GetShellCommand(commandData);
-				if (!command.Execute())
+				tasks.Add(Task.Run(() =>
 				{
-					exit = true;
-				}
-			});
+					var command = GetShellCommand(commandData);
+					if (!command.Execute())
+					{
+						exit = true;
+					}
+				}));
+			}
 
+			await Task.WhenAll(tasks);
+			tasks.Clear();
 			commandDatas.ForEach(x => x.Dispose());
 			if (exit)
 			{
@@ -90,14 +99,14 @@ public class Shell
 		var commandWords = InputParser.ParseRawInput(input);
 		var start = 0;
 		var end = GetCommandEnd(commandWords, start);
-		StringWriter? pipeWriter = null;
+		Pipe? pipe = null;
 
 		while (start < end)
 		{
 			var command = commandWords[start];
 			var args = commandWords[(start + 1)..end].ToArray();
-			var commandData = new CommandData(command, args, _outputWriterFactory, pipeWriter);
-			pipeWriter = null;
+			var commandData = new CommandData(command, args, _outputWriterFactory, pipe);
+			pipe = null;
 
 			result.Add(commandData);
 
@@ -118,7 +127,7 @@ public class Shell
 				commandWords.AddRange(nextCommandWords);
 			}
 
-			HandleSpecialCommand(commandWords, commandData, ref end, ref pipeWriter);
+			HandleSpecialCommand(commandWords, commandData, ref end, ref pipe);
 			start = end + 1;
 			end = GetCommandEnd(commandWords, start);
 		}
@@ -131,7 +140,7 @@ public class Shell
 		return result;
 	}
 
-	private static void HandleSpecialCommand(List<string> commandWords, CommandData commandData, ref int end, ref StringWriter? pipeWriter)
+	private static void HandleSpecialCommand(List<string> commandWords, CommandData commandData, ref int end, ref Pipe? pipe)
 	{
 		var specialCommand = commandWords[end];
 		if (specialCommand is ">" or "1>" or ">>" or "1>>" or "2>" or "2>>")
@@ -141,10 +150,14 @@ public class Shell
 			var destination = commandWords[++end];
 			commandData.Writer.RedirectToFile(destination, outputType, redirectType);
 		}
-		else if (specialCommand is "|")
+		else if (specialCommand is "|" or "|&")
 		{
-			pipeWriter = new StringWriter();
-			commandData.Writer.RedirectToWriter(pipeWriter);
+			var outputType = specialCommand is "|&" ? OutputType.Error : OutputType.Output;
+			var nextPipe = new Pipe();
+			var stream = nextPipe.Writer.AsStream(leaveOpen: true);
+			commandData.Writer.RedirectToStream(stream, outputType);
+			commandData.Writer.OnComplete = () => nextPipe.Writer.Complete();
+			pipe = nextPipe;
 		}
 		else
 		{

@@ -7,14 +7,12 @@ public sealed class PathBinaryCommand : ShellCommand, IDisposable
 {
 	private readonly Process _process;
 	private readonly IWDController _wdController;
-	private readonly CommandData _commandData;
 
 	public PathBinaryCommand(
 		CommandData commandData,
 		IWDController wdController,
 		string executablePath) : base(commandData)
 	{
-		_commandData = commandData;
 		ExecutablePath = executablePath;
 		_wdController = wdController;
 		_process = new Process();
@@ -27,19 +25,30 @@ public sealed class PathBinaryCommand : ShellCommand, IDisposable
 	{
 		_process.Start();
 
-		if (_commandData.StdinWriter != null)
+		CancellationTokenSource cts = new();
+		if (CommandData.Pipe is not null)
 		{
-			var input = _commandData.StdinWriter.
-			using var stdin = _process.StandardInput;
-			stdin.Write(input);
-			stdin.Close();
-		}
+			var readStream = CommandData.Pipe.Reader.AsStream();
+			var stdin = _process.StandardInput;
+			stdin.AutoFlush = true;
+			Task.Run(async () =>
+			{
+				await using (readStream)
+				{
+					await readStream.CopyToAsync(stdin.BaseStream, cts.Token);
+				}
 
+				_process.StandardInput.Dispose();
+			});
+		}
+		
 		_process.BeginOutputReadLine();
 		_process.BeginErrorReadLine();
+
 		_process.WaitForExit();
 
-		CommandData.Writer.IsFinished = true;
+		cts.Dispose();
+
 		return true;
 	}
 

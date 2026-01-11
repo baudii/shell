@@ -1,7 +1,6 @@
 ﻿namespace codecraftersshell.src.Output;
 
-public interface IOutputWriter
+public interface IOutputWriter : ICompletable
 {
-	bool IsFinished { get; set; }
 	void WriteLine(string msg, OutputType outputType = OutputType.Output);
 }

@@ -8,6 +8,8 @@ public abstract class ShellCommand(CommandData commandData)
 
 	public bool Execute()
 	{
-		return ExecuteCommand();
+		var result = ExecuteCommand();
+		CommandData.Writer.Complete();
+		return result;
 	}
 }

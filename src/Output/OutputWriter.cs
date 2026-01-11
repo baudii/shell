@@ -1,13 +1,17 @@
-﻿namespace codecraftersshell.src.Output;
+﻿
 
-public sealed class OutputWriter(TextWriter outputWriter, TextWriter errorWriter) : IRedirectableOutputWriter
+using System.IO;
+
+namespace codecraftersshell.src.Output;
+
+public sealed class OutputWriter(TextWriter outputWriter, TextWriter errorWriter)
+	: IRedirectableOutputWriter
 {
 	private TextWriter _outputWriter = outputWriter;
 	private TextWriter _errorWriter = errorWriter;
 
-	private Stream? _outputStream;
-	private Stream? _errorStream;
-	public bool IsFinished { get; set; }
+	public bool IsCompleted { get; private set; }
+	public Action? OnComplete { get; set; }
 
 	public void WriteLine(string msg, OutputType outputType = OutputType.Output)
 	{
@@ -33,19 +37,28 @@ public sealed class OutputWriter(TextWriter outputWriter, TextWriter errorWriter
 			stream = File.Open(file, FileMode.Create, FileAccess.Write);
 		}
 
-		if (outputType is OutputType.Error)
-		{
-			_errorWriter = new StreamWriter(stream);
-			_errorStream = stream;
-		}
-		else
-		{
-			_outputWriter = new StreamWriter(stream);
-			_outputStream = stream;
-		}
+		RedirectToStream(stream);
 	}
 
-	public void RedirectToWriter(TextWriter writer, OutputType outputType = OutputType.Output)
+	public void RedirectToStream(Stream stream, OutputType outputType = OutputType.Output)
+	{
+		var writer = new StreamWriter(stream);
+		RedirectToWriter(writer, outputType);
+	}
+
+	public void Dispose()
+	{
+		_outputWriter?.Dispose();
+		_errorWriter?.Dispose();
+	}
+
+	public void Complete()
+	{
+		IsCompleted = true;
+		OnComplete?.Invoke();
+	}
+
+	private void RedirectToWriter(TextWriter writer, OutputType outputType = OutputType.Output)
 	{
 		if (outputType is OutputType.Error)
 		{
@@ -55,11 +68,5 @@ public sealed class OutputWriter(TextWriter outputWriter, TextWriter errorWriter
 		{
 			_outputWriter = writer;
 		}
-	}
-
-	public void Dispose()
-	{
-		_outputStream?.Dispose();
-		_errorStream?.Dispose();
 	}
 }
