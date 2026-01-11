@@ -41,7 +41,7 @@ public class HistoryCommand(CommandData commandData, List<string> history) : She
 		{
 			SetFlag(arg, ArgsToHandle.Write, ref flagsHandled);
 			var file = CommandData.Args[1];
-			using var fileStream = File.OpenWrite(file);
+			using var fileStream = File.Open(file, FileMode.CreateNew, FileAccess.Write);
 			using var streamWriter = new StreamWriter(fileStream);
 			foreach (var item in history)
 			{
