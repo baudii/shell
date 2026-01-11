@@ -149,8 +149,6 @@ public class Shell
 			return commandDatas;
 		}
 
-		_history.Add(input);
-
 		try
 		{
 			commandDatas = ParseInput(input, () => ReadLine.ReadLine.Read(prompt: "> "));
