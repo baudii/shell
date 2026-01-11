@@ -10,6 +10,8 @@ public class HistoryCommand(CommandData commandData, List<string> history) : She
 		Append = 8,
 	}
 
+	private static int LastIndex = 0;
+
 	protected override bool ExecuteCommand()
 	{
 		int flagsHandled = 0;
@@ -59,11 +61,12 @@ public class HistoryCommand(CommandData commandData, List<string> history) : She
 				var file = CommandData.Args[1];
 				using var fileStream = File.Open(file, FileMode.Append, FileAccess.Write);
 				using var streamWriter = new StreamWriter(fileStream);
-				foreach (var item in history)
+				foreach (var item in history[LastIndex..])
 				{
 					streamWriter.WriteLine(item);
 				}
 
+				LastIndex = history.Count - 1;
 				return true;
 			}
 			else
