@@ -1,10 +1,14 @@
 ﻿namespace codecraftersshell.src.Commands;
 
-public class HistoryCommand(CommandData commandData) : ShellCommand(commandData)
+public class HistoryCommand(CommandData commandData, List<string> history) : ShellCommand(commandData)
 {
 	protected override bool ExecuteCommand()
 	{
-		CommandData.Writer.WriteLine(string.Join(' ', CommandData.Args));
+		foreach (var command in history)
+		{
+			CommandData.Writer.WriteLine(command);
+		}
+
 		return true;
 	}
 }

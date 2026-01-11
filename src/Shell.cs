@@ -33,7 +33,7 @@ public class Shell
 			{ "exit",		(commandData) => new ExitCommand(commandData) },
 			{ "pwd",		(commandData) => new PwdCommand(commandData, _wdController) },
 			{ "cd",			(commandData) => new CdCommand(commandData, _wdController) },
-			{ "history",	(commandData) => new HistoryCommand(commandData) },
+			{ "history",	(commandData) => new HistoryCommand(commandData, ReadLine.GetHistory()) },
 		};
 	}
 
