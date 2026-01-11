@@ -2,11 +2,11 @@
 
 namespace codecraftersshell.src.Output;
 
-public sealed class OutputWriter(TextWriter outputWriter, TextWriter errorWriter)
+public sealed class OutputWriter(StreamWriter outputWriter, StreamWriter errorWriter)
 	: IRedirectableOutputWriter
 {
-	private TextWriter _outputWriter = outputWriter;
-	private TextWriter _errorWriter = errorWriter;
+	private StreamWriter _outputWriter = outputWriter;
+	private StreamWriter _errorWriter = errorWriter;
 
 	public bool IsCompleted { get; private set; }
 	public Action? OnComplete { get; set; }
@@ -23,7 +23,7 @@ public sealed class OutputWriter(TextWriter outputWriter, TextWriter errorWriter
 		writer.Flush();
 	}
 
-	public TextWriter GetWriter(OutputType outputType)
+	public StreamWriter GetWriter(OutputType outputType)
 	{
 		return outputType == OutputType.Output ? _outputWriter : _errorWriter;
 	}
@@ -46,7 +46,7 @@ public sealed class OutputWriter(TextWriter outputWriter, TextWriter errorWriter
 	public void RedirectToStream(Stream stream, OutputType outputType = OutputType.Output)
 	{
 		var writer = new StreamWriter(stream);
-		RedirectToWriter(writer, outputType);
+		RedirectToStreamWriter(writer, outputType);
 	}
 
 	public void Dispose()
@@ -61,7 +61,7 @@ public sealed class OutputWriter(TextWriter outputWriter, TextWriter errorWriter
 		OnComplete?.Invoke();
 	}
 
-	private void RedirectToWriter(TextWriter writer, OutputType outputType = OutputType.Output)
+	private void RedirectToStreamWriter(StreamWriter writer, OutputType outputType = OutputType.Output)
 	{
 		if (outputType is OutputType.Error)
 		{
