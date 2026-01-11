@@ -66,7 +66,7 @@ public class HistoryCommand(CommandData commandData, List<string> history) : She
 					streamWriter.WriteLine(item);
 				}
 
-				LastIndex = history.Count - 1;
+				LastIndex = history.Count;
 				return true;
 			}
 			else
