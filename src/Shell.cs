@@ -28,11 +28,12 @@ public class Shell
 		_wdController = workingDirectoryController;
 		_commandFactory = new()
 		{
-			{ "echo", (commandData) => new EchoCommand(commandData) },
-			{ "type", (commandData) => new TypeCommand(commandData, this, _pathEnvResolver) },
-			{ "exit", (commandData) => new ExitCommand(commandData) },
-			{ "pwd",  (commandData) => new PwdCommand(commandData, _wdController) },
-			{ "cd",   (commandData) => new CdCommand(commandData, _wdController) },
+			{ "echo",		(commandData) => new EchoCommand(commandData) },
+			{ "type",		(commandData) => new TypeCommand(commandData, this, _pathEnvResolver) },
+			{ "exit",		(commandData) => new ExitCommand(commandData) },
+			{ "pwd",		(commandData) => new PwdCommand(commandData, _wdController) },
+			{ "cd",			(commandData) => new CdCommand(commandData, _wdController) },
+			{ "history",	(commandData) => new HistoryCommand(commandData) },
 		};
 	}
 
