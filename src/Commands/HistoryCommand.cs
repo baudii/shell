@@ -1,4 +1,6 @@
-﻿namespace codecraftersshell.src.Commands;
+﻿using ReadLine;
+
+namespace codecraftersshell.src.Commands;
 
 public class HistoryCommand(CommandData commandData, List<string> history) : ShellCommand(commandData)
 {
@@ -29,7 +31,7 @@ public class HistoryCommand(CommandData commandData, List<string> history) : She
 			else if (arg is "-r")
 			{
 				SetFlag(arg, ArgsToHandle.Read, ref flagsHandled);
-				var file = CommandData.Args[++argIndex];
+				var file = CommandData.Args[argIndex + 1];
 				if (!File.Exists(file))
 				{
 					throw new ArgumentException($"File not found: {file}");
@@ -37,6 +39,7 @@ public class HistoryCommand(CommandData commandData, List<string> history) : She
 
 				var savedHistory = File.ReadAllLines(file);
 				history.AddRange(savedHistory);
+				return true;
 			}
 			else
 			{
