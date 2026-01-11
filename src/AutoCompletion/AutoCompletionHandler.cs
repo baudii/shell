@@ -1,4 +1,6 @@
-﻿namespace codecraftersshell.src.AutoCompletion;
+﻿using ReadLine;
+
+namespace codecraftersshell.src.AutoCompletion;
 
 public class AutoCompletionHandler : IAutoCompleteHandler
 {

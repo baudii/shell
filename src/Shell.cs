@@ -3,8 +3,7 @@ using codecraftersshell.src.Commands;
 using codecraftersshell.src.InputParsers;
 using codecraftersshell.src.Output;
 using System.IO.Pipelines;
-using System.Runtime.InteropServices;
-using System.Threading.Tasks;
+using ReadLine;
 
 namespace codecraftersshell.src;
 
@@ -18,6 +17,8 @@ public class Shell
 
 	private readonly static HashSet<string> _specialCommands = [">", "1>", ">>", "1>>", "2>", "2>>", "|", "|&"];
 
+	private List<string> _history;
+
 	public Shell(
 		IPathEnvResolver pathEnvResolver,
 		IWDController workingDirectoryController,
@@ -26,6 +27,7 @@ public class Shell
 		_outputWriterFactory = outputWriterFactory;
 		_pathEnvResolver = pathEnvResolver;
 		_wdController = workingDirectoryController;
+		_history = [];
 		_commandFactory = new()
 		{
 			{ "echo",		(commandData) => new EchoCommand(commandData) },
@@ -33,7 +35,7 @@ public class Shell
 			{ "exit",		(commandData) => new ExitCommand(commandData) },
 			{ "pwd",		(commandData) => new PwdCommand(commandData, _wdController) },
 			{ "cd",			(commandData) => new CdCommand(commandData, _wdController) },
-			{ "history",	(commandData) => new HistoryCommand(commandData, ReadLine.GetHistory()) },
+			{ "history",	(commandData) => new HistoryCommand(commandData, _history) },
 		};
 	}
 
@@ -41,13 +43,14 @@ public class Shell
 	{
 		var allExecutables = _pathEnvResolver.GetAllExecutables();
 		string[] commands = [.. _commandFactory.Keys, .. allExecutables];
-		ReadLine.AutoCompletionHandler = new AutoCompletionHandler(commands);
-		ReadLine.HistoryEnabled = true;
+		ReadLine.ReadLine.Context.HistoryEnabled = true;
+		ReadLine.ReadLine.Context.AutoCompletionHandler = new AutoCompletionHandler(commands);
 
 		List<Task> tasks = [];
 		while (true)
 		{
-			var input = ReadLine.Read(prompt: "$ ");
+			_history = ReadLine.ReadLine.Context.History;
+			var input = ReadLine.ReadLine.Read(prompt: "$ ");
 			var commandDatas = GetCommands(input);
 			if (commandDatas.Count == 0)
 			{
@@ -148,7 +151,7 @@ public class Shell
 
 		try
 		{
-			commandDatas = ParseInput(input, () => ReadLine.Read(prompt: "> "));
+			commandDatas = ParseInput(input, () => ReadLine.ReadLine.Read(prompt: "> "));
 		}
 		catch (Exception ex)
 		{
