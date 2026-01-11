@@ -1,6 +1,4 @@
-﻿using ReadLine;
-
-namespace codecraftersshell.src.Commands;
+﻿namespace codecraftersshell.src.Commands;
 
 public class HistoryCommand(CommandData commandData, List<string> history) : ShellCommand(commandData)
 {
@@ -8,45 +6,53 @@ public class HistoryCommand(CommandData commandData, List<string> history) : She
 	{
 		Limit = 1,
 		Read = 2,
+		Write = 4,
 	}
 
 	protected override bool ExecuteCommand()
 	{
 		int flagsHandled = 0;
-		int argIndex = 0;
 		int limit = -1;
-		while (argIndex < CommandData.Args.Length)
+		var arg = CommandData.Args[0];
+		if (int.TryParse(arg, out var parsed))
 		{
-			var arg = CommandData.Args[argIndex];
-			if (int.TryParse(arg, out var parsed))
+			SetFlag(arg, ArgsToHandle.Limit, ref flagsHandled);
+			if (parsed < 0 || parsed > history.Count)
 			{
-				SetFlag(arg, ArgsToHandle.Limit, ref flagsHandled);
-				if (parsed < 0 || parsed > history.Count)
-				{
-					throw new ArgumentException($"Invalid limit: {limit}");
-				}
-
-				limit = parsed;
-			}
-			else if (arg is "-r")
-			{
-				SetFlag(arg, ArgsToHandle.Read, ref flagsHandled);
-				var file = CommandData.Args[argIndex + 1];
-				if (!File.Exists(file))
-				{
-					throw new ArgumentException($"File not found: {file}");
-				}
-
-				var savedHistory = File.ReadAllLines(file);
-				history.AddRange(savedHistory);
-				return true;
-			}
-			else
-			{
-				throw new ArgumentException($"Not supported: {arg}");
+				throw new ArgumentException($"Invalid limit: {limit}");
 			}
 
-			argIndex++;
+			limit = parsed;
+		}
+		else if (arg is "-r")
+		{
+			SetFlag(arg, ArgsToHandle.Read, ref flagsHandled);
+			var file = CommandData.Args[1];
+			if (!File.Exists(file))
+			{
+				throw new ArgumentException($"File not found: {file}");
+			}
+
+			var savedHistory = File.ReadAllLines(file);
+			history.AddRange(savedHistory);
+			return true;
+		}
+		else if (arg is "-w")
+		{
+			SetFlag(arg, ArgsToHandle.Write, ref flagsHandled);
+			var file = CommandData.Args[1];
+			using var fileStream = File.OpenWrite(file);
+			using var streamWriter = new StreamWriter(fileStream);
+			foreach (var item in history)
+			{
+				streamWriter.WriteLine(item);
+			}
+
+			return true;
+		}
+		else
+		{
+			throw new ArgumentException($"Not supported: {arg}");
 		}
 
 		int start = limit < 0 ? 0 : history.Count - limit;
