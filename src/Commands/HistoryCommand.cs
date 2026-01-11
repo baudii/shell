@@ -4,20 +4,17 @@ public class HistoryCommand(CommandData commandData, List<string> history) : She
 {
 	protected override bool ExecuteCommand()
 	{
-		int limit = int.MaxValue;
+		int limit = -1;
 		if (CommandData.Args.Length > 0)
 		{
 			limit = int.Parse(CommandData.Args[0]);
 		}
 
-		int n = 1;
-		foreach (var command in history)
+		int start = limit > 0 ? history.Count - limit : 0;
+		for (int i = start; i < history.Count; i++)
 		{
-			CommandData.Writer.WriteLine($"    {n++}  {command}");
-			if (n > limit)
-			{
-				break;
-			}
+			var command = history[i];
+			CommandData.Writer.WriteLine($"    {i + 1}  {command}");
 		}
 
 		return true;
