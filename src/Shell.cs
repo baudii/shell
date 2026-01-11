@@ -2,8 +2,10 @@
 using codecraftersshell.src.Commands;
 using codecraftersshell.src.InputParsers;
 using codecraftersshell.src.Output;
-using System.IO.Pipelines;
 using ReadLine;
+using System.Collections.Generic;
+using System.IO.Pipelines;
+using System.Reflection;
 
 namespace codecraftersshell.src;
 
@@ -46,6 +48,7 @@ public class Shell
 		ReadLine.ReadLine.Context.HistoryEnabled = true;
 		ReadLine.ReadLine.Context.AutoCompletionHandler = new AutoCompletionHandler(commands);
 		_history = ReadLine.ReadLine.Context.History;
+		LoadHistory(_history);
 
 		List<Task> tasks = [];
 		while (true)
@@ -86,6 +89,8 @@ public class Shell
 				break;
 			}
 		}
+
+		SaveHistory(_history);
 	}
 
 	public bool IsCommandBuiltIn(string command)
@@ -160,6 +165,29 @@ public class Shell
 		}
 
 		return commandDatas;
+	}
+
+	private static void SaveHistory(List<string> history)
+	{
+		var path = Environment.GetEnvironmentVariable("HISTFILE");
+		if (!File.Exists(path))
+		{
+			return;
+		}
+
+		File.WriteAllLines(path, history);
+	}
+
+	private static void LoadHistory(List<string> list)
+	{
+		var path = Environment.GetEnvironmentVariable("HISTFILE");
+		if (!File.Exists(path))
+		{
+			return;
+		}
+
+		var lines = File.ReadAllLines(path);
+		list.AddRange(lines);
 	}
 
 	private static void HandleSpecialCommand(List<string> commandWords, CommandData commandData, ref int end, ref Pipe? pipe)
