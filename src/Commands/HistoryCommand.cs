@@ -10,10 +10,12 @@ public class HistoryCommand(CommandData commandData, List<string> history) : She
 		var args = CommandData.Args;
 		if (args.Length > 0)
 		{
-			var handled = HandleLimit(args, ref limit);
-			handled = handled || HandleFileHistory(args);
+			if (HandleFileHistory(args))
+			{
+				return true;
+			}
 
-			if (!handled)
+			if (!HandleLimit(args, ref limit))
 			{
 				throw new ArgumentException($"Invalid arguments: {string.Join(", ", args)}");
 			}
