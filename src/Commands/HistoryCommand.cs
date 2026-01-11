@@ -2,76 +2,20 @@
 
 public class HistoryCommand(CommandData commandData, List<string> history) : ShellCommand(commandData)
 {
-	enum ArgsToHandle
-	{
-		Limit = 1,
-		Read = 2,
-		Write = 4,
-		Append = 8,
-	}
-
-	private static int LastIndex = 0;
+	private static int LastIndex { get; set; } = 0;
 
 	protected override bool ExecuteCommand()
 	{
-		int flagsHandled = 0;
 		int limit = -1;
-		if (CommandData.Args.Length > 0)
+		var args = CommandData.Args;
+		if (args.Length > 0)
 		{
-			var arg = CommandData.Args[0];
-			if (int.TryParse(arg, out var parsed))
-			{
-				SetFlag(arg, ArgsToHandle.Limit, ref flagsHandled);
-				if (parsed < 0 || parsed > history.Count)
-				{
-					throw new ArgumentException($"Invalid limit: {limit}");
-				}
+			var handled = HandleLimit(args, ref limit);
+			handled = handled || HandleFileHistory(args);
 
-				limit = parsed;
-			}
-			else if (arg is "-r")
+			if (!handled)
 			{
-				SetFlag(arg, ArgsToHandle.Read, ref flagsHandled);
-				var file = CommandData.Args[1];
-				if (!File.Exists(file))
-				{
-					throw new ArgumentException($"File not found: {file}");
-				}
-
-				var savedHistory = File.ReadAllLines(file);
-				history.AddRange(savedHistory);
-				return true;
-			}
-			else if (arg is "-w")
-			{
-				SetFlag(arg, ArgsToHandle.Write, ref flagsHandled);
-				var file = CommandData.Args[1];
-				using var fileStream = File.Open(file, FileMode.Create, FileAccess.Write);
-				using var streamWriter = new StreamWriter(fileStream);
-				foreach (var item in history)
-				{
-					streamWriter.WriteLine(item);
-				}
-
-				return true;
-			}
-			else if (arg is "-a")
-			{
-				SetFlag(arg, ArgsToHandle.Append, ref flagsHandled);
-				var file = CommandData.Args[1];
-				using var fileStream = File.Open(file, FileMode.Append, FileAccess.Write);
-				using var streamWriter = new StreamWriter(fileStream);
-				foreach (var item in history[LastIndex..])
-				{
-					streamWriter.WriteLine(item);
-				}
-
-				LastIndex = history.Count;
-				return true;
-			}
-			else
-			{
-				throw new ArgumentException($"Not supported: {arg}");
+				throw new ArgumentException($"Invalid arguments: {string.Join(", ", args)}");
 			}
 		}
 
@@ -85,13 +29,52 @@ public class HistoryCommand(CommandData commandData, List<string> history) : She
 		return true;
 	}
 
-	private static void SetFlag(string arg, ArgsToHandle flag, ref int flagsHandled)
+	private bool HandleLimit(string[] args, ref int limit)
 	{
-		if ((flagsHandled & (int)flag) != 0)
+		var arg = args[0];
+		if (!int.TryParse(arg, out var parsed))
 		{
-			throw new ArgumentException($"Invalid argument: {arg}");
+			return false;
 		}
 
-		flagsHandled |= (int)flag;
+		if (parsed < 0 || parsed > history.Count)
+		{
+			throw new ArgumentException($"Invalid limit: {parsed}");
+		}
+
+		limit = parsed;
+		return true;
+	}
+
+	private bool HandleFileHistory(string[] args)
+	{
+		var arg = args[0];
+		if (arg is not ("-r" or "-w" or "-a"))
+		{
+			return false;
+		}
+
+		var file = args[1];
+		switch (arg)
+		{
+			case "-r":
+				if (!File.Exists(file))
+				{
+					throw new ArgumentException($"File not found: {file}");
+				}
+
+				var savedHistory = File.ReadAllLines(file);
+				history.AddRange(savedHistory);
+				break;
+			case "-w":
+				File.WriteAllLines(file, history);
+				break;
+			case "-a":
+				File.AppendAllLines(file, history[LastIndex..]);
+				LastIndex = history.Count;
+				break;
+		}
+
+		return true;
 	}
 }
