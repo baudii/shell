@@ -7,6 +7,7 @@ public class HistoryCommand(CommandData commandData, List<string> history) : She
 		Limit = 1,
 		Read = 2,
 		Write = 4,
+		Append = 8,
 	}
 
 	protected override bool ExecuteCommand()
@@ -44,6 +45,19 @@ public class HistoryCommand(CommandData commandData, List<string> history) : She
 				SetFlag(arg, ArgsToHandle.Write, ref flagsHandled);
 				var file = CommandData.Args[1];
 				using var fileStream = File.Open(file, FileMode.Create, FileAccess.Write);
+				using var streamWriter = new StreamWriter(fileStream);
+				foreach (var item in history)
+				{
+					streamWriter.WriteLine(item);
+				}
+
+				return true;
+			}
+			else if (arg is "-a")
+			{
+				SetFlag(arg, ArgsToHandle.Append, ref flagsHandled);
+				var file = CommandData.Args[1];
+				using var fileStream = File.Open(file, FileMode.Append, FileAccess.Write);
 				using var streamWriter = new StreamWriter(fileStream);
 				foreach (var item in history)
 				{
